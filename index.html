@@ -226,6 +226,7 @@ ul{list-style:none;margin:0;padding:0}
 .lk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .fi{position:relative;display:grid;place-items:center;width:26px;height:26px;border-radius:7px;font:700 12px "Red Hat Display";font-style:normal;color:#fff;flex:none;overflow:hidden}
 .fi img{position:absolute;inset:0;width:100%;height:100%;background:#fff;object-fit:contain}
+.fi.logo{background:none!important;font-size:0;width:30px;height:30px;margin:0 -2px}.fi.logo img{background:none}
 .lk button{width:28px;height:28px;border:0;border-radius:8px;background:none;color:var(--mute);cursor:pointer;flex:none;opacity:.55}
 .lk:hover button,.lk button:focus-visible{opacity:1}.lk button:hover{background:rgba(255,255,255,.1);color:var(--ink)}
 .pen{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.05);cursor:pointer;display:grid;place-items:center;color:var(--mute);flex:none}
@@ -287,14 +288,14 @@ const SISTEMAS=[
   {id:"almox",nome:"Almoxarifado",url:"",status:"dev",icone:"quadro"},
   {id:"propostas",nome:"Propostas",url:"",status:"dev",icone:"doc"}
 ];
-// Atalhos fixos da empresa (aparecem para todos)
+// Atalhos fixos da empresa (aparecem para todos). "i" é o arquivo do logo; sem ele, usa o ícone do próprio site.
 const ATALHOS=[
-  {n:"Outlook",u:"https://outlook.office.com/",c:"#0f6cbd",l:"O"},
-  {n:"Teams",u:"https://teams.microsoft.com/",c:"#5b5fc7",l:"T"},
-  {n:"SharePoint",u:"https://www.office.com/launch/sharepoint",c:"#038387",l:"S"},
-  {n:"OneDrive",u:"https://www.office.com/launch/onedrive",c:"#0364b8",l:"D"},
-  {n:"Excel",u:"https://www.office.com/launch/excel",c:"#107c41",l:"X"},
-  {n:"Word",u:"https://www.office.com/launch/word",c:"#185abd",l:"W"}
+  {n:"Outlook",u:"https://outlook.office.com/",c:"#0f6cbd",l:"O",i:"icones/outlook.svg"},
+  {n:"Teams",u:"https://teams.microsoft.com/",c:"#5b5fc7",l:"T",i:"icones/teams.svg"},
+  {n:"SharePoint",u:"https://www.office.com/launch/sharepoint",c:"#038387",l:"S",i:"icones/sharepoint.svg"},
+  {n:"OneDrive",u:"https://www.office.com/launch/onedrive",c:"#0364b8",l:"D",i:"icones/onedrive.svg"},
+  {n:"Excel",u:"https://www.office.com/launch/excel",c:"#107c41",l:"X",i:"icones/excel.svg"},
+  {n:"Word",u:"https://www.office.com/launch/word",c:"#185abd",l:"W",i:"icones/word.svg"}
 ];
 const AVISOS_PADRAO=[{data:"2026-12-14",categoria:"Sistemas",titulo:"Portal TOVERI em testes",texto:"Nova página inicial reunindo todos os sistemas internos.",fixado:true}];
 // =========================================================
@@ -442,7 +443,11 @@ async function carregarAtalhos(){
 }
 const cores=["#3b4fd8","#1f9e8f","#e8852c","#b0367a","#5b5fc7"];
 const dominio=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}};
-const icone=(a,i)=>`<i class="fi" style="background:${a.c||cores[i%cores.length]}">${esc((a.l||a.n||"?")[0].toUpperCase())}<img src="https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(dominio(a.u))}" alt=""></i>`;
+// Os atalhos da empresa são reconhecidos pelo link, então o logo vale também para listas já salvas.
+const icone=(a,i)=>{
+  const logo=(ATALHOS.find(x=>x.u===a.u)||{}).i;
+  return `<i class="fi${logo?" logo":""}" style="background:${a.c||cores[i%cores.length]}">${esc((a.l||a.n||"?")[0].toUpperCase())}<img src="${logo?esc(logo):"https://www.google.com/s2/favicons?sz=64&domain="+encodeURIComponent(dominio(a.u))}" alt=""></i>`;
+};
 function atalhos(){
   const c=card("links");c.classList.toggle("editl",editLinks);
   $("pen").setAttribute("aria-pressed",editLinks);$("pen").title=editLinks?"Concluir edição":"Editar atalhos";
@@ -451,7 +456,7 @@ function atalhos(){
     :`<a class="lk" href="${esc(a.u)}" target="_blank" rel="noopener" title="${esc(a.u)}">${icone(a,i)}<span>${esc(a.n)}</span></a>`).join("")||'<p class="vazio">Nenhum atalho. Clique no lápis para adicionar.</p>';
   if(!editLinks)fecharForm();
 }
-document.addEventListener("error",e=>{if(e.target.matches&&e.target.matches(".fi img"))e.target.remove()},true);
+document.addEventListener("error",e=>{if(e.target.matches&&e.target.matches(".fi img")){e.target.parentNode.classList.remove("logo");e.target.remove()}},true);
 $("pen").addEventListener("click",()=>{
   if(modoAtalhos==="espera"){aviso("Seus atalhos ainda estão carregando.");return}
   if(modoAtalhos==="bloqueado"){aviso("Não foi possível carregar os atalhos da sua conta. Recarregue a página para editar.");return}

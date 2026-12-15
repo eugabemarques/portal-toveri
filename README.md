@@ -5,8 +5,9 @@ Página inicial que reúne os sistemas internos da TOVERI (Gestão de Pessoas, A
 ## Arquivos
 - `index.html`: o portal completo (menu lateral, painel inicial e toda a lógica)
 - `avisos.json`: avisos exibidos no bloco Avisos. Edite este arquivo para publicar, alterar ou remover avisos.
+- `icones/`: logos oficiais do Microsoft 365 usados nos atalhos
 
-Os dois arquivos precisam ficar na mesma pasta.
+Os dois arquivos e a pasta `icones` precisam ficar juntos na mesma pasta.
 
 ## O que o portal tem
 - **Menu lateral expansível** com os sistemas e o status de cada um (no ar / em desenvolvimento)
@@ -20,12 +21,12 @@ Os dois arquivos precisam ficar na mesma pasta.
 
 ## Como atualizar
 - **Sistemas:** no `index.html`, na lista `SISTEMAS`, preencha o `url` e mude o `status` para `"on"` quando o sistema for publicado.
-- **Atalhos padrão da empresa:** lista `ATALHOS` no `index.html`.
+- **Atalhos padrão da empresa:** lista `ATALHOS` no `index.html`. O campo `i` é o arquivo do logo, na pasta `icones`.
 - **Layout padrão do painel:** constante `PADRAO` no `index.html`.
 - **Avisos:** arquivo `avisos.json` (campos `data`, `categoria`, `titulo`, `texto` e, opcional, `fixado`).
 
 ## Hospedagem (Azure App Service)
-1. Publicar `index.html` e `avisos.json` no App Service.
+1. Publicar `index.html`, `avisos.json` e a pasta `icones` no App Service.
 2. Em **Autenticação**, adicionar o provedor **Microsoft** e exigir login.
 3. Ativar o **armazenamento de token** e incluir as permissões do Microsoft Graph nos parâmetros de login.
 4. No registro do app, adicionar as permissões (delegadas) do Microsoft Graph:
