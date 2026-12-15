@@ -1,1 +1,38 @@
-# portal-toveri
+# Portal TOVERI
+
+Página inicial que reúne os sistemas internos da TOVERI (Gestão de Pessoas, Almoxarifado e Propostas) em um só lugar, com login pela conta Microsoft.
+
+## Arquivos
+- `index.html`: o portal completo (menu lateral, painel inicial e toda a lógica)
+- `avisos.json`: avisos exibidos no bloco Avisos. Edite este arquivo para publicar, alterar ou remover avisos.
+
+Os dois arquivos precisam ficar na mesma pasta.
+
+## O que o portal tem
+- **Menu lateral expansível** com os sistemas e o status de cada um (no ar / em desenvolvimento)
+- **Saudação** com o primeiro nome de quem fez login
+- **Avisos** com filtro por categoria, aviso fixado e etiqueta "Novo"
+- **Tarefas** do Microsoft To Do: ver, concluir e adicionar tarefas
+- **E-mail**: quantidade de não lidos e os últimos e-mails
+- **Agenda de hoje**: reuniões do Outlook, com botão para entrar no Teams
+- **Atalhos**: editáveis pelo lápis (adicionar, editar, remover e reordenar)
+- **Personalizar**: cada pessoa reorganiza, oculta e redimensiona os blocos só para a própria conta
+
+## Como atualizar
+- **Sistemas:** no `index.html`, na lista `SISTEMAS`, preencha o `url` e mude o `status` para `"on"` quando o sistema for publicado.
+- **Atalhos padrão da empresa:** lista `ATALHOS` no `index.html`.
+- **Layout padrão do painel:** constante `PADRAO` no `index.html`.
+- **Avisos:** arquivo `avisos.json` (campos `data`, `categoria`, `titulo`, `texto` e, opcional, `fixado`).
+
+## Hospedagem (Azure App Service)
+1. Publicar `index.html` e `avisos.json` no App Service.
+2. Em **Autenticação**, adicionar o provedor **Microsoft** e exigir login.
+3. Ativar o **armazenamento de token** e incluir as permissões do Microsoft Graph nos parâmetros de login.
+4. No registro do app, adicionar as permissões (delegadas) do Microsoft Graph:
+   - `Calendars.Read`: agenda
+   - `Mail.ReadBasic`: e-mails não lidos (só assunto e remetente)
+   - `Tasks.ReadWrite`: tarefas do To Do
+   - `Files.ReadWrite.AppFolder`: salvar o painel personalizado de cada pessoa no OneDrive dela
+5. Pedir ao administrador de TI que aprove essas permissões para a empresa, se necessário.
+
+Sem login (por exemplo, abrindo o arquivo direto no computador), o portal mostra dados de exemplo.

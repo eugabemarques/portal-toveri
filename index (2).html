@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portal TOVERI</title>
+<meta name="claude:search" content="Portal inicial da empresa que reúne os sistemas internos num só lugar. Um menu lateral expansível abre cada sistema, e o painel mostra saudação, avisos, tarefas do To Do, e-mails não lidos, reuniões do dia e atalhos com favoritos pessoais. Visual escuro com vidro translúcido, no estilo do Mac. Também chamado de intranet, hub de sistemas ou página inicial corporativa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--ink:#eef1ff;--mute:#a9b2d6;--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.12);--acc:#4fc1c6;--blue:#3b4fd8;--warn:#f7e463;--sw:84px}
+body.exp{--sw:248px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 50% at 20% 5%,rgba(59,79,216,.55),transparent 70%),radial-gradient(50% 45% at 95% 30%,rgba(79,193,198,.26),transparent 70%),radial-gradient(60% 50% at 50% 115%,rgba(59,79,216,.35),transparent 70%)}
+h1,h2,h3{font-family:"Red Hat Display",sans-serif;line-height:1.05;margin:0}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);border-radius:22px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.side{position:fixed;inset:0 auto 0 0;z-index:20;width:var(--sw);display:flex;flex-direction:column;gap:6px;padding:18px 14px;background:rgba(10,18,46,.72);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-right:1px solid var(--line);transition:width .25s ease;overflow:hidden}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 0 14px;text-decoration:none}
+.brand b{display:grid;place-items:center;width:56px;height:56px;flex:none;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--acc));font:800 24px "Red Hat Display";box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.lbl{white-space:nowrap;opacity:0;transition:opacity .15s}
+body.exp .lbl{opacity:1;transition-delay:.08s}
+.brand .lbl{font:700 18px/1.1 "Red Hat Display"}.brand .lbl small{display:block;font:500 13px "Red Hat Text";color:var(--mute)}
+.sec{font-size:12px;font-weight:600;color:var(--mute);padding:10px 16px 4px;height:30px}
+.nav{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 15px;border-radius:14px;border:0;background:none;text-decoration:none;cursor:pointer;text-align:left;color:var(--mute);position:relative}
+.nav svg{width:24px;height:24px;flex:none}
+.nav:hover{background:rgba(255,255,255,.08);color:var(--ink)}
+.nav.act{background:rgba(255,255,255,.12);color:var(--ink)}
+.nav .lbl{flex:1;font-weight:500}
+.nav .lbl small{display:block;font-size:12px;font-weight:500}
+.nav .dot{position:absolute;left:38px;top:13px;width:8px;height:8px;border-radius:50%;border:2px solid #0e1840}
+.dot.on{background:#5fe0a0}.dot.dev{background:var(--warn)}
+.side .sp{flex:1}
+.tog{justify-content:center;padding:0;margin-bottom:8px}
+.tog svg{transition:transform .25s}body.exp .tog svg{transform:rotate(180deg)}
+body.exp .tog{position:absolute;top:29px;right:12px;width:36px;min-height:36px;border-radius:10px;margin:0}
+.scrim{display:none}
+@media(max-width:760px){
+  :root{--sw:0px}body.exp{--sw:0px}
+  .side{width:264px;transform:translateX(-100%);transition:transform .25s}
+  body.exp .side{transform:none}
+  .side .lbl{opacity:1}
+  .tog{display:none}
+  .scrim{display:block;position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+  body.exp .scrim{opacity:1;pointer-events:auto}
+}
+</style>
+<aside class="side" id="side" aria-label="Menu">
+  <a class="brand" href="#"><b>T</b><span class="lbl">TOVERI<small>Portal de sistemas</small></span></a>
+  <button class="nav tog" id="tog" aria-label="Expandir menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10 7 5 5-5 5"/></svg></button>
+  <div class="sec"><span class="lbl">Sistemas</span></div>
+  <div id="nav"></div>
+  <div class="sp"></div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<style>
+.main{margin-left:var(--sw);transition:margin-left .25s ease;padding:20px 28px 28px;min-height:100vh;display:flex;flex-direction:column;gap:14px;container-type:inline-size}
+.top{display:flex;align-items:center;gap:12px;min-height:56px}
+.greet{font-size:clamp(30px,3.6cqi,52px);padding:8px 0 4px;font-weight:800;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pers{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);cursor:pointer;font-size:14px;font-weight:500}
+.pers:hover,.pers[aria-pressed=true]{background:rgba(255,255,255,.14)}
+.editbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px;border-radius:18px;border-color:rgba(79,193,198,.5)}
+.editbar[hidden]{display:none}
+.et{flex:1 1 260px}.et b{display:block}.et span{font-size:14px;color:var(--mute)}
+.ocl{display:flex;gap:6px;flex-wrap:wrap}
+.ocl button{min-height:38px;padding:0 12px;border-radius:999px;border:1px dashed var(--mute);background:none;cursor:pointer;font-size:14px}
+.ocl button:hover{border-style:solid;background:rgba(255,255,255,.08)}
+.eb{display:flex;gap:8px}
+.eb button{min-height:44px;padding:0 16px;border-radius:12px;border:0;cursor:pointer;font-weight:600;background:rgba(255,255,255,.1)}
+.eb .ok{background:var(--acc);color:#06222a}
+.tools{display:none;gap:2px;margin-left:auto}
+.tools button{width:36px;height:36px;border-radius:10px;border:0;background:rgba(255,255,255,.08);cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.tools button:hover{background:rgba(255,255,255,.18)}
+.tools svg{width:18px;height:18px}
+body.edit .tools{display:flex}
+.pop{position:fixed;z-index:40;width:300px;padding:14px;border-radius:16px;background:rgba(20,30,70,.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.5);opacity:0;transform:scale(.96) translateY(-4px);transform-origin:top right;transition:opacity .15s,transform .15s;pointer-events:none}
+.pop.show{opacity:1;transform:none;pointer-events:auto}
+.pop h4{margin:0 0 10px;font:600 13px "Red Hat Text";color:var(--mute)}
+.pop .ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.op{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:12px;border:1px solid transparent;background:none;cursor:pointer;font-size:12px;color:var(--mute)}
+.op:hover{background:rgba(255,255,255,.08);color:var(--ink)}
+.op[aria-pressed=true]{border-color:var(--acc);color:var(--ink);background:rgba(79,193,198,.12)}
+.mini{display:grid;grid-template-columns:repeat(3,14px);grid-template-rows:repeat(2,10px);gap:3px}
+.mini i{border-radius:3px;background:rgba(255,255,255,.14)}
+.mini i.on{background:var(--acc)}
+.op:hover .mini i.on{background:#7fe3e7}
+body.edit .ch a{display:none}
+body.edit .card{outline:2px dashed rgba(79,193,198,.55);outline-offset:-2px;cursor:grab}
+body.edit .card>:not(.ch){pointer-events:none;opacity:.55}
+body.edit .card.drag{opacity:.35}
+body.edit .card.over{outline:3px solid var(--acc)}
+.burger{display:none;margin-right:auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--glass);cursor:pointer;place-items:center}
+@media(max-width:760px){.burger{display:grid}.main{padding:14px 14px 24px}}
+.clock{color:var(--mute);font-size:14px;white-space:nowrap}
+.me{display:flex;align-items:center;gap:10px;font-size:14px;padding:4px 6px 4px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--line)}
+.me i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#26346f;font-style:normal;font-weight:600}
+.me a{color:var(--mute);text-decoration:none;padding:6px 10px;border-radius:999px}.me a:hover{background:rgba(255,255,255,.1);color:var(--ink)}
+@container (max-width:900px){.clock{display:none}}
+@container (max-width:560px){#uname,.pers span{display:none}.greet{font-size:30px}}
+</style>
+<div class="main" id="main">
+  <div class="top">
+    <button class="burger" id="burger" aria-label="Abrir menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <h1 class="greet" id="greet">Olá</h1>
+    <span class="clock" id="clock"></span>
+    <button class="pers" id="pers" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span>Personalizar</span></button>
+    <div class="me"><span id="uname">Minha conta</span><i id="uini"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg></i><a href="/.auth/logout">Sair</a></div>
+  </div>
+  <div class="editbar glass" id="editbar" hidden>
+    <div class="et"><b>Personalizando o seu painel</b><span>Arraste os blocos ou use as setas para mudar a ordem, e o botão de tamanho para redimensionar. Só você vê essas mudanças.</span></div>
+    <div class="ocl" id="ocultos"></div>
+    <div class="eb"><button id="reset">Restaurar padrão</button><button class="ok" id="done">Concluir</button></div>
+  </div>
+
+<style>
+.grid{flex:1;display:grid;gap:20px;margin:clamp(12px,6vh,96px) 0 0 clamp(0px,9cqi,230px);grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(280px,1fr);grid-auto-flow:row dense;min-height:0}
+@media(min-width:1400px) and (min-height:760px){.main{height:100vh}.grid .card{min-height:0}}
+.sz-l{grid-column:span 2}.sz-a{grid-row:span 2}.sz-g{grid-column:span 2;grid-row:span 2}.sz-t{grid-column:1/-1}
+@container (max-width:1060px){.grid{margin-left:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(340px,auto)}}
+@container (max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}.card[data-b]{grid-column:auto;grid-row:auto}}
+.oculto{display:none!important}
+.card{display:flex;flex-direction:column;padding:22px;overflow:hidden;min-height:340px}
+.ch{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.ch i{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
+.ch i svg{width:20px;height:20px}
+.ch h2{font-size:19px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ch a{font-size:13px;color:var(--mute);text-decoration:none;padding:6px 10px;border-radius:8px;white-space:nowrap}.ch a:hover{background:rgba(255,255,255,.08);color:var(--ink)}
+.body{flex:1;overflow:auto;margin:0 -6px;padding:0 6px;scrollbar-width:thin}
+ul{list-style:none;margin:0;padding:0}
+.vazio{color:var(--mute);font-size:15px;padding:6px 0}
+.badge{font:600 11px "Red Hat Text";padding:2px 7px;border-radius:6px;background:rgba(79,193,198,.2);color:var(--acc);margin-left:6px;font-style:normal;white-space:nowrap}
+.small{font-size:13px;color:var(--mute)}
+</style>
+<main class="grid">
+
+<style>
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px;color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.news{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:24px}
+.news li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.news time{display:grid;place-items:center;align-content:center;height:52px;border-radius:12px;background:rgba(255,255,255,.06);font:800 19px/1 "Red Hat Display"}
+.news time small{font:600 11px "Red Hat Text";color:var(--mute);margin-top:3px}
+.news b{display:block;font-weight:600}.news p{margin:2px 0 6px;color:var(--mute);font-size:14px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:600}
+.tags span{padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--mute)}
+.tags .pin{background:rgba(79,193,198,.18);color:var(--acc)}.tags .new{background:rgba(247,228,99,.16);color:var(--warn)}
+</style>
+<section class="card glass" data-b="avisos">
+  <div class="ch"><i style="background:#b0367a"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></i><h2>Avisos</h2></div>
+  <div class="chips" id="chips"></div>
+  <div class="body"><ul class="news" id="news"></ul></div>
+  <span class="small" style="margin-top:8px">Avisos de exemplo, editados no arquivo avisos.json.</span>
+</section>
+
+<style>
+.td li{display:flex;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
+.td li:first-child{border-top:0}
+.td label{display:flex;align-items:center;gap:12px;min-height:46px;cursor:pointer;flex:1}
+.td input{appearance:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--mute);margin:0;cursor:pointer;flex:none;display:grid;place-items:center}
+.td input:checked{background:var(--acc);border-color:var(--acc)}
+.td input:checked::after{content:"";width:5px;height:9px;border:solid #06222a;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.td .done span{text-decoration:line-through;color:var(--mute)}
+.td small{display:block;font-size:12px;color:var(--mute)}.td small.late{color:#ff8a73}
+.tadd{margin-top:10px;flex:none}
+#tform{flex:none}
+#tform input[type=date]{flex:1.4;color-scheme:dark;min-width:0}
+.td li.novo{animation:entra .35s ease}
+@keyframes entra{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.cnt{font:600 13px "Red Hat Text";color:var(--mute);background:rgba(255,255,255,.08);padding:2px 9px;border-radius:999px}
+</style>
+<section class="card glass" data-b="todo">
+  <div class="ch"><i style="background:#2564cf"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></svg></i><h2>Tarefas <span class="cnt" id="tcnt"></span></h2><a href="https://to-do.office.com/tasks/" target="_blank" rel="noopener">Abrir To Do</a></div>
+  <div class="body"><ul class="td" id="todo"><li class="vazio">Carregando…</li></ul></div>
+  <button class="addbtn tadd" id="taddb">+ Adicionar tarefa</button>
+  <form class="addf" id="tform">
+    <input id="tt" placeholder="Nova tarefa" required maxlength="200" autocomplete="off">
+    <div><input id="tp" type="date" aria-label="Prazo (opcional)" title="Prazo (opcional)"><button type="button" class="no" id="tcancel">Cancelar</button><button class="ok">Adicionar</button></div>
+  </form>
+</section>
+
+<style>
+.big{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.big strong{font:800 52px/1 "Red Hat Display"}.big span{color:var(--mute)}
+.ml li a{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);text-decoration:none}
+.ml li a:hover b{text-decoration:underline}
+.ml em{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#26346f;font:600 13px "Red Hat Text";font-style:normal}
+.ml b{display:block;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ml span{font-size:13px;color:var(--mute)}
+</style>
+<section class="card glass" data-b="mail">
+  <div class="ch"><i style="background:#0364b8"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></i><h2>E-mail</h2><a href="https://outlook.office.com/mail/" target="_blank" rel="noopener">Abrir Outlook</a></div>
+  <div class="big"><strong id="unread">–</strong><span>não lidos</span></div>
+  <div class="body"><ul class="ml" id="mail"></ul></div>
+</section>
+
+<style>
+.cal li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.cal li:first-child{border-top:0}
+.cal .h{font:700 16px/1.15 "Red Hat Display"}.cal .h small{display:block;font:500 12px "Red Hat Text";color:var(--mute)}
+.cal b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cal span{font-size:13px;color:var(--mute)}
+.cal .past{opacity:.45}
+.cal .now{background:rgba(79,193,198,.1);margin:0 -10px;padding:10px;border-radius:12px;border-top-color:transparent}
+.cal .now+li{border-top-color:transparent}
+.join{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:10px;background:#5b5fc7;color:#fff;text-decoration:none;font-size:13px;font-weight:600}
+.join:hover{background:#6b6fd7}
+</style>
+<section class="card glass" data-b="cal">
+  <div class="ch"><i style="background:#0f6cbd"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i><h2>Agenda de hoje</h2><a href="https://outlook.office.com/calendar/" target="_blank" rel="noopener">Abrir agenda</a></div>
+  <div class="body"><ul class="cal" id="cal"><li class="vazio">Carregando…</li></ul></div>
+</section>
+
+<style>
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:8px}
+.lk{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);text-decoration:none;min-height:46px;font-weight:500;font-size:15px}
+.lk:hover{background:rgba(255,255,255,.1)}
+.lk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.fi{position:relative;display:grid;place-items:center;width:26px;height:26px;border-radius:7px;font:700 12px "Red Hat Display";font-style:normal;color:#fff;flex:none;overflow:hidden}
+.fi img{position:absolute;inset:0;width:100%;height:100%;background:#fff;object-fit:contain}
+.lk button{width:28px;height:28px;border:0;border-radius:8px;background:none;color:var(--mute);cursor:pointer;flex:none;opacity:.55}
+.lk:hover button,.lk button:focus-visible{opacity:1}.lk button:hover{background:rgba(255,255,255,.1);color:var(--ink)}
+.pen{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.05);cursor:pointer;display:grid;place-items:center;color:var(--mute);flex:none}
+.pen svg{width:18px;height:18px}
+.pen:hover{background:rgba(255,255,255,.12);color:var(--ink)}
+.pen[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#06222a}
+body.edit .pen{display:none}
+.edtip,.restore,#addb{display:none}
+.editl .edtip{display:block;margin:0 0 10px;font-size:13px;color:var(--mute)}
+.editl #addb{display:block;margin-top:10px}.editl #addb[hidden]{display:none}
+.editl .restore{display:block;margin:12px auto 0;background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline;cursor:pointer;min-height:36px}
+.editl .links{grid-template-columns:minmax(0,1fr)}
+.editl .lk{cursor:grab;outline:1px dashed rgba(255,255,255,.18);outline-offset:-1px}
+.editl .lk.drag{opacity:.4}.editl .lk.over{outline:2px dashed var(--acc)}
+.lk button{opacity:1}
+.addbtn{border:1px dashed var(--line);background:none;border-radius:12px;min-height:46px;cursor:pointer;color:var(--mute);font-weight:500;width:100%}
+.addbtn:hover{color:var(--ink);border-color:var(--mute)}
+form.addf{display:none;gap:8px;margin-top:10px;flex-direction:column}
+form.addf.open{display:flex}
+.addf h4{margin:0;font:600 14px "Red Hat Text"}
+.addf input{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.2);padding:0 12px}
+.addf div{display:flex;gap:8px}
+.addf button{flex:1;min-height:44px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
+.addf .ok{background:var(--acc);color:#06222a}.addf .no{background:rgba(255,255,255,.08)}
+</style>
+<section class="card glass" data-b="links">
+  <div class="ch"><i style="background:#1f9e8f"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></i><h2>Atalhos</h2><button class="pen" id="pen" aria-pressed="false" aria-label="Editar atalhos" title="Editar atalhos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button></div>
+  <div class="body">
+    <p class="edtip" id="edtip">Arraste para reordenar, use ✎ para editar e ✕ para remover.</p>
+    <div class="links" id="links"></div>
+    <button class="addbtn" id="addb">+ Adicionar atalho</button>
+    <form class="addf" id="addf">
+      <h4 id="ftitle">Novo atalho</h4>
+      <input id="au" placeholder="Link (ex.: petrobras.com.br)" required>
+      <input id="an" placeholder="Nome (opcional)" maxlength="40">
+      <div><button type="button" class="no" id="acancel">Cancelar</button><button class="ok">Salvar</button></div>
+    </form>
+    <button class="restore" id="arestore">Restaurar atalhos padrão</button>
+  </div>
+</section>
+
+</main>
+<p class="small" id="dsrc" style="margin:0">Tarefas, e-mails e agenda de exemplo. No Azure, vêm da sua conta Microsoft.</p>
+</div>
+
+<style>
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;padding:12px 18px;border-radius:12px;background:#1b2757;border:1px solid var(--line);transition:.25s;pointer-events:none;z-index:30;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="toast" id="toast" role="status"></div>
+<div class="pop" id="pop" role="dialog" aria-label="Tamanho do bloco"><h4 id="popt">Tamanho do bloco</h4><div class="ops" id="ops"></div></div>
+
+<script>
+{
+// ===================== CONFIGURAÇÃO =====================
+// Sistemas do menu lateral: quando um link ficar pronto, preencha "url" e mude status para "on".
+const SISTEMAS=[
+  {id:"pessoas",nome:"Gestão de Pessoas",url:"https://toveri-gestao-pessoas.azurewebsites.net/",status:"on",icone:"pessoas"},
+  {id:"almox",nome:"Almoxarifado",url:"",status:"dev",icone:"quadro"},
+  {id:"propostas",nome:"Propostas",url:"",status:"dev",icone:"doc"}
+];
+// Atalhos fixos da empresa (aparecem para todos)
+const ATALHOS=[
+  {n:"Outlook",u:"https://outlook.office.com/",c:"#0f6cbd",l:"O"},
+  {n:"Teams",u:"https://teams.microsoft.com/",c:"#5b5fc7",l:"T"},
+  {n:"SharePoint",u:"https://www.office.com/launch/sharepoint",c:"#038387",l:"S"},
+  {n:"OneDrive",u:"https://www.office.com/launch/onedrive",c:"#0364b8",l:"D"},
+  {n:"Excel",u:"https://www.office.com/launch/excel",c:"#107c41",l:"X"},
+  {n:"Word",u:"https://www.office.com/launch/word",c:"#185abd",l:"W"}
+];
+const AVISOS_PADRAO=[{data:"2026-12-14",categoria:"Sistemas",titulo:"Portal TOVERI em testes",texto:"Nova página inicial reunindo todos os sistemas internos.",fixado:true}];
+// =========================================================
+
+const ICONES={
+  pessoas:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.7.2 4.5 1.9 5 4.8"/>',
+  quadro:'<rect x="3" y="3" width="18" height="18" rx="3"/><rect x="7" y="7" width="3.5" height="9" rx="1"/><rect x="13.5" y="7" width="3.5" height="5" rx="1"/>',
+  doc:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>'
+};
+const ROT={on:"No ar",dev:"Em desenvolvimento"};
+const MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const gravar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const $=id=>document.getElementById(id);
+const dt=s=>{const[a,m,d]=String(s).split("-").map(Number);return new Date(a,(m||1)-1,d||1)};
+let tt;
+const aviso=t=>{$("toast").textContent=t;$("toast").classList.add("show");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("show"),2600)};
+
+// ---------- Menu lateral ----------
+const mobile=()=>matchMedia("(max-width:760px)").matches;
+function menu(abrir){
+  document.body.classList.toggle("exp",abrir);
+  $("tog").setAttribute("aria-expanded",abrir);$("tog").setAttribute("aria-label",abrir?"Recolher menu":"Expandir menu");
+  if(!mobile())gravar("portal-menu",abrir);
+}
+$("nav").innerHTML=SISTEMAS.map(s=>{
+  const conteudo=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONES[s.icone]||ICONES.doc}</svg><i class="dot ${s.status}"></i><span class="lbl">${esc(s.nome)}<small>${ROT[s.status]}</small></span>`;
+  return s.url?`<a class="nav" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.nome)}">${conteudo}</a>`:`<button class="nav" data-off="${esc(s.nome)}" title="${esc(s.nome)} · em breve">${conteudo}</button>`;
+}).join("");
+$("nav").addEventListener("click",e=>{const b=e.target.closest("[data-off]");if(b)aviso(b.dataset.off+" ainda não foi publicado. Em breve!")});
+$("tog").addEventListener("click",()=>menu(!document.body.classList.contains("exp")));
+$("burger").addEventListener("click",()=>menu(true));
+$("scrim").addEventListener("click",()=>menu(false));
+if(!mobile()&&ler("portal-menu",false))menu(true);
+
+// ---------- Usuário logado (Azure + login Microsoft) ----------
+let nome="";
+function saudar(){
+  const d=new Date(),h=d.getHours();
+  $("greet").textContent="Olá"+(nome?", "+nome.split(" ")[0]:"");
+  $("clock").textContent=d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})+" · "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+}
+let token="",userId="";
+// Nome de exemplo para o protótipo (fora do Azure não há login). No Azure vem da conta Microsoft.
+const NOME_EXEMPLO="Gabriel";
+async function usuario(){
+  const exemplo=()=>{nome=NOME_EXEMPLO;saudar()};
+  try{
+    const r=await fetch("/.auth/me");if(!r.ok)return exemplo();
+    const j=(await r.json())[0]||{},c=j.user_claims||[];
+    token=j.access_token||"";userId=j.user_id||"";
+    nome=(c.find(x=>x.typ==="name")||{}).val||"";
+    if(nome){$("uname").textContent=nome;$("uini").textContent=nome.split(" ").filter(Boolean).slice(0,2).map(p=>p[0]).join("").toUpperCase();saudar()}
+  }catch(e){exemplo()}
+}
+
+// ---------- Avisos ----------
+let AVISOS=[],cat="Todos";
+function avisos(){
+  const cats=["Todos",...new Set(AVISOS.map(a=>a.categoria).filter(Boolean))];
+  $("chips").innerHTML=cats.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join("");
+  const hoje=new Date();hoje.setHours(0,0,0,0);
+  const lista=AVISOS.filter(a=>cat==="Todos"||a.categoria===cat).sort((a,b)=>(!!b.fixado-!!a.fixado)||(dt(b.data)-dt(a.data)));
+  $("news").innerHTML=lista.map(a=>{
+    const d=dt(a.data),novo=(hoje-d)/864e5<=7;
+    return `<li><time>${String(d.getDate()).padStart(2,"0")}<small>${MES[d.getMonth()]}</small></time><div><b>${esc(a.titulo)}</b><p>${esc(a.texto)}</p><div class="tags">${a.fixado?'<span class="pin">Fixado</span>':""}${novo?'<span class="new">Novo</span>':""}<span>${esc(a.categoria)}</span></div></div></li>`}).join("")||'<li class="vazio">Nenhum aviso nesta categoria.</li>';
+}
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b){cat=b.dataset.cat;avisos()}});
+async function carregarAvisos(){
+  try{const r=await fetch("avisos.json",{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();AVISOS=Array.isArray(j)?j:AVISOS_PADRAO}
+  catch(e){AVISOS=AVISOS_PADRAO}
+  avisos();
+}
+
+// ---------- Atalhos (cada pessoa ajusta os seus pelo lápis) ----------
+// Começa com os ATALHOS da empresa; a pessoa pode editar, remover, reordenar e adicionar.
+const copiaPadrao=()=>ATALHOS.map(a=>({...a}));
+let lista=ler("portal-atalhos2",null);
+if(!Array.isArray(lista))lista=[...copiaPadrao(),...ler("portal-atalhos",[])];
+let editando=-1,arrastando=-1,editLinks=false;
+const salvarAtalhos=()=>gravar("portal-atalhos2",lista);
+const cores=["#3b4fd8","#1f9e8f","#e8852c","#b0367a","#5b5fc7"];
+const dominio=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}};
+const icone=(a,i)=>`<i class="fi" style="background:${a.c||cores[i%cores.length]}">${esc((a.l||a.n||"?")[0].toUpperCase())}<img src="https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(dominio(a.u))}" alt=""></i>`;
+function atalhos(){
+  const c=card("links");c.classList.toggle("editl",editLinks);
+  $("pen").setAttribute("aria-pressed",editLinks);$("pen").title=editLinks?"Concluir edição":"Editar atalhos";
+  $("links").innerHTML=lista.map((a,i)=>editLinks
+    ?`<div class="lk" draggable="true" data-i="${i}">${icone(a,i)}<span>${esc(a.n)}</span><button data-ed="${i}" aria-label="Editar ${esc(a.n)}">✎</button><button data-rm="${i}" aria-label="Remover ${esc(a.n)}">✕</button></div>`
+    :`<a class="lk" href="${esc(a.u)}" target="_blank" rel="noopener" title="${esc(a.u)}">${icone(a,i)}<span>${esc(a.n)}</span></a>`).join("")||'<p class="vazio">Nenhum atalho. Clique no lápis para adicionar.</p>';
+  if(!editLinks)fecharForm();
+}
+document.addEventListener("error",e=>{if(e.target.matches&&e.target.matches(".fi img"))e.target.remove()},true);
+$("pen").addEventListener("click",()=>{editLinks=!editLinks;atalhos();if(!editLinks)aviso("Atalhos salvos.")});
+function abrirForm(i){
+  editando=i;const a=lista[i];
+  $("ftitle").textContent=a?"Editar atalho":"Novo atalho";
+  $("au").value=a?a.u:"";$("an").value=a?a.n:"";
+  $("addf").classList.add("open");$("addb").hidden=true;$("au").focus();
+}
+function fecharForm(){$("addf").reset();$("addf").classList.remove("open");$("addb").hidden=false;editando=-1}
+$("addb").addEventListener("click",()=>abrirForm(-1));
+$("links").addEventListener("click",e=>{
+  const rm=e.target.closest("[data-rm]"),ed=e.target.closest("[data-ed]");
+  if(rm){const i=+rm.dataset.rm,n=lista[i].n;lista.splice(i,1);salvarAtalhos();fecharForm();atalhos();aviso(n+" removido.");return}
+  if(ed)abrirForm(+ed.dataset.ed);
+});
+$("links").addEventListener("dragstart",e=>{const a=e.target.closest("[data-i]");if(!a||!editLinks)return;e.stopPropagation();arrastando=+a.dataset.i;a.classList.add("drag");e.dataTransfer.effectAllowed="move"});
+$("links").addEventListener("dragover",e=>{const a=e.target.closest("[data-i]");if(!a||arrastando<0)return;e.preventDefault();e.stopPropagation();document.querySelectorAll("#links .over").forEach(x=>x.classList.remove("over"));a.classList.add("over")});
+$("links").addEventListener("drop",e=>{const a=e.target.closest("[data-i]");if(!a||arrastando<0)return;e.preventDefault();e.stopPropagation();const para=+a.dataset.i,[item]=lista.splice(arrastando,1);lista.splice(para,0,item);salvarAtalhos();arrastando=-1;atalhos()});
+$("links").addEventListener("dragend",e=>{e.stopPropagation();arrastando=-1;atalhos()});
+$("acancel").addEventListener("click",fecharForm);
+$("addf").addEventListener("submit",e=>{
+  e.preventDefault();
+  let u=$("au").value.trim();if(!/^https?:\/\//i.test(u))u="https://"+u;
+  const n=$("an").value.trim()||dominio(u);
+  if(editando>=0){const v=lista[editando];lista[editando]={...v,n,u,l:v.u===u?v.l:undefined,c:v.u===u?v.c:undefined}}else lista.push({n,u});
+  salvarAtalhos();aviso(editando>=0?"Atalho atualizado.":"Atalho adicionado.");fecharForm();atalhos();
+});
+$("arestore").addEventListener("click",()=>{lista=copiaPadrao();salvarAtalhos();fecharForm();atalhos();aviso("Atalhos restaurados para o padrão.")});
+
+// ---------- Agenda, e-mails e To Do (Microsoft Graph) ----------
+// Permissões necessárias no Azure: Calendars.Read, Mail.ReadBasic, Tasks.ReadWrite
+const GRAPH="https://graph.microsoft.com/v1.0";
+let listaTodo="",TAREFAS=[];
+const EX={
+  reunioes:[
+    {s:"08:30",e:"09:00",t:"Alinhamento semanal do administrativo",l:"Sala de reunião",j:""},
+    {s:"10:00",e:"11:00",t:"Planejamento de embarques de janeiro",l:"Microsoft Teams",j:"https://teams.microsoft.com/"},
+    {s:"14:00",e:"14:30",t:"Apresentação do Portal TOVERI",l:"Microsoft Teams",j:"https://teams.microsoft.com/"},
+    {s:"16:30",e:"17:00",t:"Revisão de documentos de admissão",l:"Sala 2",j:""}
+  ],
+  naoLidos:12,
+  emails:[
+    {t:"Documentação pendente para embarque",d:"RH",u:"https://outlook.office.com/mail/"},
+    {t:"Proposta comercial revisada",d:"Comercial",u:"https://outlook.office.com/mail/"},
+    {t:"Lembrete: vencimento de ASO",d:"HSE",u:"https://outlook.office.com/mail/"},
+    {t:"Escala de folgas de janeiro",d:"Operações",u:"https://outlook.office.com/mail/"}
+  ],
+  tarefas:[
+    {id:"1",t:"Enviar checklist de admissão",p:"2026-12-14"},
+    {id:"2",t:"Conferir cursos a vencer em janeiro",p:"2026-12-16"},
+    {id:"3",t:"Atualizar avisos do portal",p:""},
+    {id:"4",t:"Lançar embarques da semana",p:"2026-12-12"},
+    {id:"5",t:"Revisar proposta do projeto ambiental",p:"2026-12-18"},
+    {id:"6",t:"Organizar pastas no SharePoint",p:""}
+  ]
+};
+async function graph(path,opt={}){
+  const r=await fetch(GRAPH+path,{...opt,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json",Prefer:'outlook.timezone="E. South America Standard Time"',...(opt.headers||{})}});
+  if(!r.ok)throw new Error(r.status);
+  return r.status===204?null:r.json();
+}
+const hm=s=>String(s).slice(11,16);
+const minutos=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
+function mostrarReunioes(lista){
+  const agora=new Date(),n=agora.getHours()*60+agora.getMinutes();
+  let marcouProx=false;
+  $("cal").innerHTML=lista.map(r=>{
+    const fim=minutos(r.e),ini=minutos(r.s),passou=fim<=n,acontecendo=ini<=n&&n<fim;
+    let tag="";
+    if(acontecendo){tag='<em class="badge">Agora</em>';marcouProx=true}
+    else if(!passou&&!marcouProx){tag='<em class="badge">Próxima</em>';marcouProx=true}
+    return `<li class="${passou?"past":acontecendo?"now":""}"><div class="h">${esc(r.s)}<small>até ${esc(r.e)}</small></div><div><b>${esc(r.t)}${tag}</b><span>${esc(r.l)}</span></div>${r.j&&!passou?`<a class="join" href="${esc(r.j)}" target="_blank" rel="noopener">Entrar</a>`:"<span></span>"}</li>`}).join("")||'<li class="vazio">Nenhuma reunião hoje.</li>';
+}
+function mostrarEmails(qtd,lista){
+  $("unread").textContent=qtd;
+  $("mail").innerHTML=lista.map(m=>`<li><a href="${esc(m.u)}" target="_blank" rel="noopener"><em>${esc((m.d||"?")[0].toUpperCase())}</em><div><b>${esc(m.t)}</b><span>${esc(m.d)}</span></div></a></li>`).join("")||'<li class="vazio">Nenhum e-mail não lido.</li>';
+}
+function mostrarTarefas(){
+  const hoje=new Date();hoje.setHours(0,0,0,0);
+  $("tcnt").textContent=TAREFAS.filter(t=>!t.ok).length;
+  $("todo").innerHTML=TAREFAS.map(t=>{
+    let prazo="";
+    if(t.p){const d=dt(t.p),dif=Math.round((d-hoje)/864e5);prazo=`<small class="${dif<0?"late":""}">${dif<0?"Atrasada · ":dif===0?"Hoje · ":""}${d.toLocaleDateString("pt-BR",{day:"numeric",month:"short"})}</small>`}
+    const cls=[t.ok?"done":"",t.novo?"novo":""].join(" ");t.novo=false;
+    return `<li class="${cls}"><label><input type="checkbox" data-t="${esc(t.id)}"${t.ok?" checked":""}><span>${esc(t.t)}${prazo}</span></label></li>`}).join("")||'<li class="vazio">Nenhuma tarefa pendente.</li>';
+}
+$("todo").addEventListener("change",async e=>{
+  const id=e.target.dataset.t,t=TAREFAS.find(x=>x.id===id);if(!t)return;
+  t.ok=e.target.checked;mostrarTarefas();
+  if(token&&listaTodo){
+    try{await graph(`/me/todo/lists/${listaTodo}/tasks/${id}`,{method:"PATCH",body:JSON.stringify({status:t.ok?"completed":"notStarted"})})}
+    catch(err){t.ok=!t.ok;mostrarTarefas();aviso("Não foi possível atualizar a tarefa no To Do.")}
+  }
+  if(t.ok)aviso("Tarefa concluída.");
+});
+// Adicionar tarefa (vai para a lista "Tarefas" do To Do)
+function abrirTarefa(on){$("tform").classList.toggle("open",on);$("taddb").hidden=on;if(on)$("tt").focus();else $("tform").reset()}
+$("taddb").addEventListener("click",()=>abrirTarefa(true));
+$("tcancel").addEventListener("click",()=>abrirTarefa(false));
+$("tform").addEventListener("keydown",e=>{if(e.key==="Escape")abrirTarefa(false)});
+$("tform").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const titulo=$("tt").value.trim();if(!titulo)return;
+  const prazo=$("tp").value,nova={id:"n"+Date.now(),t:titulo,p:prazo,novo:true};
+  TAREFAS.unshift(nova);mostrarTarefas();
+  $("tt").value="";$("tp").value="";$("tt").focus();
+  if(token&&listaTodo){
+    try{
+      const corpo={title:titulo};
+      if(prazo)corpo.dueDateTime={dateTime:prazo+"T00:00:00",timeZone:"E. South America Standard Time"};
+      const r=await graph(`/me/todo/lists/${listaTodo}/tasks`,{method:"POST",body:JSON.stringify(corpo)});
+      nova.id=r.id;mostrarTarefas();
+    }catch(err){TAREFAS=TAREFAS.filter(x=>x!==nova);mostrarTarefas();aviso("Não foi possível adicionar a tarefa no To Do.");return}
+  }
+  aviso("Tarefa adicionada.");
+});
+function usarExemplo(){
+  mostrarReunioes(EX.reunioes);mostrarEmails(EX.naoLidos,EX.emails);
+  TAREFAS=EX.tarefas.map(t=>({...t}));mostrarTarefas();
+}
+function meuDia(){
+  if(!token){usarExemplo();return}
+  $("dsrc").textContent="Tarefas, e-mails e agenda da sua conta Microsoft · atualizado às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  const d=new Date(),ini=new Date(d.getFullYear(),d.getMonth(),d.getDate()),fim=new Date(ini.getTime()+864e5);
+  graph(`/me/calendarView?startDateTime=${ini.toISOString()}&endDateTime=${fim.toISOString()}&$select=subject,start,end,location,isAllDay,isOnlineMeeting,onlineMeeting&$orderby=start/dateTime&$top=20`)
+    .then(j=>mostrarReunioes(j.value.filter(x=>!x.isAllDay).map(x=>({s:hm(x.start.dateTime),e:hm(x.end.dateTime),t:x.subject||"(sem assunto)",l:(x.location&&x.location.displayName)||(x.isOnlineMeeting?"Microsoft Teams":""),j:(x.onlineMeeting&&x.onlineMeeting.joinUrl)||""}))))
+    .catch(()=>{$("cal").innerHTML='<li class="vazio">Não foi possível carregar a agenda.</li>'});
+  Promise.all([graph("/me/mailFolders/inbox?$select=unreadItemCount"),graph("/me/mailFolders/inbox/messages?$filter=isRead eq false&$top=6&$select=subject,from,webLink")])
+    .then(([f,m])=>mostrarEmails(f.unreadItemCount,m.value.map(x=>({t:x.subject||"(sem assunto)",d:(x.from&&x.from.emailAddress&&x.from.emailAddress.name)||"",u:x.webLink}))))
+    .catch(()=>{$("mail").innerHTML='<li class="vazio">Não foi possível carregar os e-mails.</li>'});
+  graph("/me/todo/lists").then(j=>{
+    const l=j.value.find(x=>x.wellknownListName==="defaultList")||j.value[0];if(!l){TAREFAS=[];mostrarTarefas();return}
+    listaTodo=l.id;
+    return graph(`/me/todo/lists/${l.id}/tasks?$filter=status ne 'completed'&$top=20`).then(t=>{
+      TAREFAS=t.value.map(x=>({id:x.id,t:x.title,p:x.dueDateTime?x.dueDateTime.dateTime.slice(0,10):""}));mostrarTarefas();
+    });
+  }).catch(()=>{$("todo").innerHTML='<li class="vazio">Não foi possível carregar as tarefas.</li>'});
+}
+
+// ---------- Painel personalizável (cada pessoa tem o seu) ----------
+// Padrão definido pelo administrador. Cada pessoa pode reordenar, ocultar e alargar blocos.
+const BLOCOS={avisos:"Avisos",todo:"Tarefas",mail:"E-mail",cal:"Agenda",links:"Atalhos"};
+const PADRAO={ordem:["avisos","todo","mail","cal","links"],ocultos:[],tamanhos:{avisos:"l"}};
+// Tamanhos: p = normal, l = largo (2 colunas), a = alto (2 linhas), g = grande (2x2), t = largura total
+const TAMANHOS=[{id:"p",n:"Normal",c:[0]},{id:"l",n:"Largo",c:[0,1]},{id:"a",n:"Alto",c:[0,3]},{id:"g",n:"Grande",c:[0,1,3,4]},{id:"t",n:"Largura total",c:[0,1,2]}];
+let painel=JSON.parse(JSON.stringify(PADRAO)),arrastaBloco="";
+const card=b=>document.querySelector(`.card[data-b="${b}"]`);
+function normalizar(c){
+  const ok=x=>x in BLOCOS;
+  if(!c||!Array.isArray(c.ordem))return JSON.parse(JSON.stringify(PADRAO));
+  const ordem=[...new Set(c.ordem.filter(ok))];Object.keys(BLOCOS).forEach(b=>{if(!ordem.includes(b))ordem.push(b)});
+  const tamanhos={};
+  Object.entries(c.tamanhos||{}).forEach(([b,t])=>{if(ok(b)&&TAMANHOS.some(x=>x.id===t))tamanhos[b]=t});
+  (c.largos||[]).forEach(b=>{if(ok(b)&&!tamanhos[b])tamanhos[b]="l"});
+  return{ordem,ocultos:(c.ocultos||[]).filter(ok),tamanhos};
+}
+const SVG=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+function montarPainel(){
+  painel.ordem.forEach((b,i)=>{
+    const c=card(b);if(!c)return;
+    c.style.order=i;
+    c.classList.toggle("oculto",painel.ocultos.includes(b));
+    const tam=painel.tamanhos[b]||"p";
+    TAMANHOS.forEach(x=>c.classList.toggle("sz-"+x.id,x.id===tam&&x.id!=="p"));
+    let t=c.querySelector(".tools");
+    if(!t){t=document.createElement("div");t.className="tools";c.querySelector(".ch").appendChild(t)}
+    t.innerHTML=`<button data-acao="antes" aria-label="Mover ${BLOCOS[b]} para antes" title="Mover para antes">${SVG('<path d="m15 6-6 6 6 6"/>')}</button><button data-acao="depois" aria-label="Mover ${BLOCOS[b]} para depois" title="Mover para depois">${SVG('<path d="m9 6 6 6-6 6"/>')}</button><button data-acao="tamanho" aria-label="Tamanho de ${BLOCOS[b]}" title="Tamanho do bloco" aria-haspopup="dialog">${SVG('<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="18" height="8" rx="1.5"/>')}</button><button data-acao="ocultar" aria-label="Ocultar ${BLOCOS[b]}" title="Ocultar bloco">${SVG('<path d="M3 3l18 18"/><path d="M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 8.5 4 9.5 6a13 13 0 0 1-2.8 3.4M6.5 7.6C4.4 9 3 11 2.5 12c1 2 4.5 6 9.5 6 1.5 0 2.9-.4 4.1-1"/><path d="M9.9 10a3 3 0 0 0 4.1 4.1"/>')}</button>`;
+  });
+  $("ocultos").innerHTML=painel.ocultos.map(b=>`<button data-mostrar="${b}">+ ${BLOCOS[b]}</button>`).join("");
+}
+async function salvarPainel(){
+  gravar("portal-painel:"+(userId||"local"),painel);
+  if(token){
+    try{const r=await fetch(GRAPH+"/me/drive/special/approot:/painel.json:/content",{method:"PUT",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(painel)});if(!r.ok)throw 0}
+    catch(e){aviso("Não foi possível salvar o painel na sua conta. Ficou salvo neste navegador.")}
+  }
+}
+async function carregarPainel(){
+  let c=null;
+  if(token){try{const r=await fetch(GRAPH+"/me/drive/special/approot:/painel.json:/content",{headers:{Authorization:"Bearer "+token}});if(r.ok)c=await r.json()}catch(e){}}
+  if(!c)c=ler("portal-painel:"+(userId||"local"),null);
+  painel=normalizar(c);montarPainel();
+}
+function mover(b,passo){
+  const vis=painel.ordem.filter(x=>!painel.ocultos.includes(x)),i=vis.indexOf(b),alvo=vis[i+passo];if(!alvo)return;
+  const o=painel.ordem,a=o.indexOf(b),z=o.indexOf(alvo);[o[a],o[z]]=[o[z],o[a]];
+  montarPainel();salvarPainel();
+}
+function editar(on){
+  if(!on)fecharPop();
+  document.body.classList.toggle("edit",on);$("editbar").hidden=!on;$("pers").setAttribute("aria-pressed",on);
+  document.querySelectorAll(".card[data-b]").forEach(c=>c.draggable=on);
+}
+$("pers").addEventListener("click",()=>editar(!document.body.classList.contains("edit")));
+$("done").addEventListener("click",()=>{editar(false);aviso("Painel salvo.")});
+$("reset").addEventListener("click",()=>{painel=JSON.parse(JSON.stringify(PADRAO));montarPainel();salvarPainel();aviso("Painel restaurado para o padrão.")});
+$("ocultos").addEventListener("click",e=>{const b=e.target.closest("[data-mostrar]");if(!b)return;painel.ocultos=painel.ocultos.filter(x=>x!==b.dataset.mostrar);montarPainel();salvarPainel()});
+document.querySelector(".grid").addEventListener("click",e=>{
+  const t=e.target.closest("[data-acao]");if(!t)return;
+  const b=t.closest(".card").dataset.b,a=t.dataset.acao;
+  if(a==="antes")mover(b,-1);
+  if(a==="depois")mover(b,1);
+  if(a==="tamanho"){popBloco===b&&$("pop").classList.contains("show")?fecharPop():abrirPop(b,t)}
+  if(a==="ocultar"){if(painel.ordem.length-painel.ocultos.length<=1){aviso("Deixe pelo menos um bloco visível.");return}painel.ocultos.push(b);montarPainel();salvarPainel()}
+});
+// Pop-up de tamanho (estilo Mac)
+let popBloco="",popTimer;
+function abrirPop(b,btn){
+  clearTimeout(popTimer);popBloco=b;
+  const atual=painel.tamanhos[b]||"p";
+  $("popt").textContent="Tamanho do bloco "+BLOCOS[b];
+  $("ops").innerHTML=TAMANHOS.map(x=>`<button class="op" data-tam="${x.id}" aria-pressed="${x.id===atual}"><span class="mini">${[0,1,2,3,4,5].map(i=>`<i class="${x.c.includes(i)?"on":""}"></i>`).join("")}</span>${x.n}</button>`).join("");
+  const r=btn.getBoundingClientRect(),pop=$("pop"),w=300;
+  pop.style.top=Math.min(r.bottom+8,innerHeight-200)+"px";
+  pop.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+"px";
+  pop.classList.add("show");
+}
+function fecharPop(){$("pop").classList.remove("show");popBloco=""}
+$("ops").addEventListener("click",e=>{
+  const o=e.target.closest("[data-tam]");if(!o||!popBloco)return;
+  if(o.dataset.tam==="p")delete painel.tamanhos[popBloco];else painel.tamanhos[popBloco]=o.dataset.tam;
+  const b=popBloco;montarPainel();salvarPainel();fecharPop();
+  card(b).scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+// Abre ao passar o mouse, como no botão verde do Mac
+document.querySelector(".grid").addEventListener("mouseover",e=>{
+  const t=e.target.closest('[data-acao="tamanho"]');if(!t||!matchMedia("(hover:hover)").matches)return;
+  clearTimeout(popTimer);popTimer=setTimeout(()=>abrirPop(t.closest(".card").dataset.b,t),350);
+});
+document.querySelector(".grid").addEventListener("mouseout",e=>{if(e.target.closest('[data-acao="tamanho"]'))clearTimeout(popTimer)});
+document.addEventListener("click",e=>{if(!e.target.closest("#pop")&&!e.target.closest('[data-acao="tamanho"]'))fecharPop()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")fecharPop()});
+addEventListener("scroll",fecharPop,{passive:true});
+
+const grade=document.querySelector(".grid");
+grade.addEventListener("dragstart",e=>{if(!document.body.classList.contains("edit"))return;const c=e.target.closest(".card[data-b]");if(!c)return;arrastaBloco=c.dataset.b;c.classList.add("drag");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",arrastaBloco)});
+grade.addEventListener("dragover",e=>{if(!arrastaBloco)return;const c=e.target.closest(".card[data-b]");if(!c)return;e.preventDefault();document.querySelectorAll(".card.over").forEach(x=>x.classList.remove("over"));if(c.dataset.b!==arrastaBloco)c.classList.add("over")});
+grade.addEventListener("drop",e=>{
+  if(!arrastaBloco)return;const c=e.target.closest(".card[data-b]");if(!c)return;e.preventDefault();
+  const o=painel.ordem,a=o.indexOf(arrastaBloco),z=o.indexOf(c.dataset.b);
+  if(a!==z){[o[a],o[z]]=[o[z],o[a]];montarPainel();salvarPainel()}
+});
+grade.addEventListener("dragend",()=>{arrastaBloco="";document.querySelectorAll(".card.drag,.card.over").forEach(x=>x.classList.remove("drag","over"))});
+
+saudar();setInterval(saudar,30000);
+painel=normalizar(ler("portal-painel:local",null));montarPainel();
+atalhos();carregarAvisos();
+usuario().then(()=>{carregarPainel();meuDia()});
+}
+</script>
+</body>
+</html>
