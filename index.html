@@ -26,10 +26,12 @@ button,input{font:inherit;color:inherit}
 <style>
 .side{position:fixed;inset:0 auto 0 0;z-index:20;width:var(--sw);display:flex;flex-direction:column;gap:6px;padding:18px 14px;background:rgba(10,18,46,.72);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-right:1px solid var(--line);transition:width .25s ease;overflow:hidden}
 .brand{display:flex;align-items:center;gap:12px;padding:2px 0 14px;text-decoration:none}
-.brand b{display:grid;place-items:center;width:56px;height:56px;flex:none;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--acc));font:800 24px "Red Hat Display";box-shadow:0 8px 24px rgba(0,0,0,.35)}
+/* Menu recolhido mostra só o símbolo; aberto, o logo inteiro */
+.brand span{flex:none;width:58px;height:56px;overflow:hidden;transition:width .25s ease}
+.brand img{display:block;height:56px;width:auto;max-width:none}
+body.exp .brand span{width:128px}
 .lbl{white-space:nowrap;opacity:0;transition:opacity .15s}
 body.exp .lbl{opacity:1;transition-delay:.08s}
-.brand .lbl{font:700 18px/1.1 "Red Hat Display"}.brand .lbl small{display:block;font:500 13px "Red Hat Text";color:var(--mute)}
 .sec{font-size:12px;font-weight:600;color:var(--mute);padding:10px 16px 4px;height:30px}
 .nav{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 15px;border-radius:14px;border:0;background:none;text-decoration:none;cursor:pointer;text-align:left;color:var(--mute);position:relative}
 .nav svg{width:24px;height:24px;flex:none}
@@ -48,14 +50,14 @@ body.exp .tog{position:absolute;top:29px;right:12px;width:36px;min-height:36px;b
   :root{--sw:0px}body.exp{--sw:0px}
   .side{width:264px;transform:translateX(-100%);transition:transform .25s}
   body.exp .side{transform:none}
-  .side .lbl{opacity:1}
+  .side .lbl{opacity:1}.brand span{width:128px}
   .tog{display:none}
   .scrim{display:block;position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
   body.exp .scrim{opacity:1;pointer-events:auto}
 }
 </style>
 <aside class="side" id="side" aria-label="Menu">
-  <a class="brand" href="#"><b>T</b><span class="lbl">TOVERI<small>Portal de sistemas</small></span></a>
+  <a class="brand" href="#"><span><img src="icones/toveri.svg" alt="TOVERI" width="127" height="56"></span></a>
   <button class="nav tog" id="tog" aria-label="Expandir menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10 7 5 5-5 5"/></svg></button>
   <div class="sec"><span class="lbl">Sistemas</span></div>
   <div id="nav"></div>
