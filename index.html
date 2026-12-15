@@ -4,19 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portal TOVERI</title>
-<meta name="claude:search" content="Portal inicial da empresa que reúne os sistemas internos num só lugar. Um menu lateral expansível abre cada sistema, e o painel mostra saudação, avisos, tarefas do To Do, e-mails não lidos, reuniões do dia e atalhos com favoritos pessoais. Visual escuro com vidro translúcido, no estilo do Mac. Também chamado de intranet, hub de sistemas ou página inicial corporativa.">
+<meta name="claude:search" content="Portal inicial da empresa que reúne os sistemas internos num só lugar. Um menu lateral expansível abre cada sistema, e o painel mostra saudação, avisos, tarefas do To Do, e-mails não lidos, reuniões do dia e atalhos com favoritos pessoais. Temas claro e escuro com vidro translúcido, no estilo do Mac. Também chamado de intranet, hub de sistemas ou página inicial corporativa.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+// Aplica o tema antes de desenhar a tela, para não piscar. Sem escolha salva, segue o tema do computador.
+{let t=null;try{t=JSON.parse(localStorage.getItem("portal-tema"))}catch(e){}
+document.documentElement.dataset.tema=t==="claro"||t==="escuro"?t:matchMedia("(prefers-color-scheme:light)").matches?"claro":"escuro"}
+</script>
 <style>
-:root{color-scheme:dark;--bg:#0b1433;--ink:#eef1ff;--mute:#a9b2d6;--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.12);--acc:#4fc1c6;--blue:#3b4fd8;--warn:#f7e463;--sw:84px}
+/* Cores dos temas (as mesmas do arquivo do Figma) */
+:root{color-scheme:dark;--bg:#0b1433;--ink:#eef1ff;--mute:#c9d1f0;--glass:rgba(255,255,255,.07);--borda:rgba(255,255,255,.3);--line:rgba(255,255,255,.12);--acc:#4fc1c6;--blue:#3b4fd8;--warn:#f7e463;--sw:86px;
+  --item:rgba(255,255,255,.05);--item2:rgba(255,255,255,.08);--menu:rgba(10,18,46,.4);--menucel:rgba(10,18,46,.86);--avatar:#26346f;--sobre:#06222a;--filtro:#4f55ae;--filtroborda:rgba(255,255,255,.12);
+  --acctxt:#80dde0;--accfundo:rgba(79,193,198,.18);--avisotxt:#f7e463;--avisofundo:rgba(247,228,99,.16);--atraso:#ff8a73;--atrasofundo:transparent;--campo:rgba(0,0,0,.2);--flutua:rgba(20,30,70,.92);--toast:#1b2757;--vago:rgba(255,255,255,.14);--passou:.45;
+  --fundo:radial-gradient(60% 50% at 20% 5%,rgba(59,79,216,.55),transparent 70%),radial-gradient(50% 45% at 95% 30%,rgba(79,193,198,.26),transparent 70%),radial-gradient(60% 50% at 50% 115%,rgba(59,79,216,.35),transparent 70%)}
+/* No claro, o vidro leva um véu branco: sem ele o texto escuro some nas partes azuis do fundo */
+:root[data-tema=claro]{color-scheme:light;--bg:#c3d2f5;--ink:#0b1433;--mute:#0b1433;--glass:rgba(255,255,255,.5);--borda:rgba(255,255,255,.85);--line:rgba(11,20,51,.16);--acc:#0f6cbd;
+  --item:rgba(255,255,255,.35);--item2:rgba(255,255,255,.5);--menu:rgba(255,255,255,.12);--menucel:rgba(214,224,252,.94);--avatar:rgba(255,255,255,.5);--sobre:#fff;--filtro:#b0367a;--filtroborda:#fff;
+  --acctxt:#0b1433;--accfundo:rgba(79,193,198,.5);--avisotxt:#0b1433;--avisofundo:rgba(247,228,99,.75);--atraso:#8f1414;--atrasofundo:rgba(255,255,255,.55);--campo:rgba(255,255,255,.6);--flutua:rgba(240,244,255,.96);--toast:#f0f4ff;--vago:rgba(11,20,51,.2);--passou:.8;
+  --fundo:url(imagens/fundo-claro.jpg) center/100% 100% no-repeat}
 body.exp{--sw:248px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 50% at 20% 5%,rgba(59,79,216,.55),transparent 70%),radial-gradient(50% 45% at 95% 30%,rgba(79,193,198,.26),transparent 70%),radial-gradient(60% 50% at 50% 115%,rgba(59,79,216,.35),transparent 70%)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--fundo)}
 h1,h2,h3{font-family:"Red Hat Display",sans-serif;line-height:1.05;margin:0}
 a{color:inherit}
 button,input{font:inherit;color:inherit}
-.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);border-radius:22px}
+.glass{background:var(--glass);border:1px solid var(--borda);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);border-radius:22px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -24,7 +38,7 @@ button,input{font:inherit;color:inherit}
 <body>
 
 <style>
-.side{position:fixed;inset:0 auto 0 0;z-index:20;width:var(--sw);display:flex;flex-direction:column;gap:6px;padding:18px 14px;background:rgba(10,18,46,.72);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-right:1px solid var(--line);transition:width .25s ease;overflow:hidden}
+.side{position:fixed;inset:0 auto 0 0;z-index:20;width:var(--sw);display:flex;flex-direction:column;gap:6px;padding:18px 14px;background:var(--menu);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-right:1px solid var(--line);transition:width .25s ease;overflow:hidden}
 .brand{display:flex;align-items:center;gap:12px;padding:2px 0 14px;text-decoration:none}
 /* Menu recolhido mostra só o símbolo; aberto, o logo inteiro */
 .brand span{flex:none;width:58px;height:56px;overflow:hidden;transition:width .25s ease}
@@ -33,10 +47,11 @@ body.exp .brand span{width:128px}
 .lbl{white-space:nowrap;opacity:0;transition:opacity .15s}
 body.exp .lbl{opacity:1;transition-delay:.08s}
 .sec{font-size:12px;font-weight:600;color:var(--mute);padding:10px 16px 4px;height:30px}
+@media(min-width:761px){body:not(.exp) .sec{display:none}}
 .nav{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 15px;border-radius:14px;border:0;background:none;text-decoration:none;cursor:pointer;text-align:left;color:var(--mute);position:relative}
 .nav svg{width:24px;height:24px;flex:none}
-.nav:hover{background:rgba(255,255,255,.08);color:var(--ink)}
-.nav.act{background:rgba(255,255,255,.12);color:var(--ink)}
+.nav:hover{background:var(--item2);color:var(--ink)}
+.nav.act{background:var(--item2);color:var(--ink)}
 .nav .lbl{flex:1;font-weight:500}
 .nav .lbl small{display:block;font-size:12px;font-weight:500}
 .nav .dot{position:absolute;left:38px;top:13px;width:8px;height:8px;border-radius:50%;border:2px solid #0e1840}
@@ -48,10 +63,11 @@ body.exp .tog{position:absolute;top:29px;right:12px;width:36px;min-height:36px;b
 .scrim{display:none}
 @media(max-width:760px){
   :root{--sw:0px}body.exp{--sw:0px}
-  .side{width:264px;transform:translateX(-100%);transition:transform .25s}
+  .side{background:var(--menucel);width:264px;transform:translateX(-100%);transition:transform .25s}
   body.exp .side{transform:none}
   .side .lbl{opacity:1}.brand span{width:128px}
   .tog{display:none}
+  [data-tema=claro] .brand img{filter:brightness(0)}
   .scrim{display:block;position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
   body.exp .scrim{opacity:1;pointer-events:auto}
 }
@@ -66,36 +82,37 @@ body.exp .tog{position:absolute;top:29px;right:12px;width:36px;min-height:36px;b
 <div class="scrim" id="scrim"></div>
 
 <style>
-.main{margin-left:var(--sw);transition:margin-left .25s ease;padding:20px 28px 28px;min-height:100vh;display:flex;flex-direction:column;gap:14px;container-type:inline-size}
+.main{margin-left:var(--sw);transition:margin-left .25s ease;padding:20px 26px 28px 28px;min-height:100vh;display:flex;flex-direction:column;gap:14px;container-type:inline-size}
 .top{display:flex;align-items:center;gap:12px;min-height:56px}
 .greet{font-size:clamp(30px,3.6cqi,52px);padding:8px 0 4px;font-weight:800;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pers{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--glass);cursor:pointer;font-size:14px;font-weight:500}
-.pers:hover,.pers[aria-pressed=true]{background:rgba(255,255,255,.14)}
+.pers{display:grid;place-items:center;flex:none;width:48px;height:44px;padding:0;border-radius:999px;border:1px solid var(--borda);background:var(--glass);cursor:pointer}
+.pers .lua,[data-tema=claro] .pers .sol{display:none}[data-tema=claro] .pers .lua{display:block}
+[data-tema=claro] .greet{color:#fff;text-shadow:0 1px 14px rgba(11,20,51,.35)}
+.pers:hover{background:var(--item2)}.pers[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--sobre)}
 .editbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px;border-radius:18px;border-color:rgba(79,193,198,.5)}
 .editbar[hidden]{display:none}
 .et{flex:1 1 260px}.et b{display:block}.et span{font-size:14px;color:var(--mute)}
 .ocl{display:flex;gap:6px;flex-wrap:wrap}
 .ocl button{min-height:38px;padding:0 12px;border-radius:999px;border:1px dashed var(--mute);background:none;cursor:pointer;font-size:14px}
-.ocl button:hover{border-style:solid;background:rgba(255,255,255,.08)}
+.ocl button:hover{border-style:solid;background:var(--item2)}
 .eb{display:flex;gap:8px}
-.eb button{min-height:44px;padding:0 16px;border-radius:12px;border:0;cursor:pointer;font-weight:600;background:rgba(255,255,255,.1)}
-.eb .ok{background:var(--acc);color:#06222a}
+.eb button{min-height:44px;padding:0 16px;border-radius:12px;border:0;cursor:pointer;font-weight:600;background:var(--item2)}
+.eb .ok{background:var(--acc);color:var(--sobre)}
 .tools{display:none;gap:2px;margin-left:auto}
-.tools button{width:36px;height:36px;border-radius:10px;border:0;background:rgba(255,255,255,.08);cursor:pointer;display:grid;place-items:center;color:var(--ink)}
-.tools button:hover{background:rgba(255,255,255,.18)}
+.tools button{width:36px;height:36px;border-radius:10px;border:0;background:var(--item2);cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.tools button:hover{background:var(--item2)}
 .tools svg{width:18px;height:18px}
 body.edit .tools{display:flex}
-.pop{position:fixed;z-index:40;width:300px;padding:14px;border-radius:16px;background:rgba(20,30,70,.92);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.5);opacity:0;transform:scale(.96) translateY(-4px);transform-origin:top right;transition:opacity .15s,transform .15s;pointer-events:none}
+.pop{position:fixed;z-index:40;width:300px;padding:14px;border-radius:16px;background:var(--flutua);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.5);opacity:0;transform:scale(.96) translateY(-4px);transform-origin:top right;transition:opacity .15s,transform .15s;pointer-events:none}
 .pop.show{opacity:1;transform:none;pointer-events:auto}
 .pop h4{margin:0 0 10px;font:600 13px "Red Hat Text";color:var(--mute)}
 .pop .ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .op{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:12px;border:1px solid transparent;background:none;cursor:pointer;font-size:12px;color:var(--mute)}
-.op:hover{background:rgba(255,255,255,.08);color:var(--ink)}
+.op:hover{background:var(--item2);color:var(--ink)}
 .op[aria-pressed=true]{border-color:var(--acc);color:var(--ink);background:rgba(79,193,198,.12)}
 .mini{display:grid;grid-template-columns:repeat(3,14px);grid-template-rows:repeat(2,10px);gap:3px}
-.mini i{border-radius:3px;background:rgba(255,255,255,.14)}
+.mini i{border-radius:3px;background:var(--vago)}
 .mini i.on{background:var(--acc)}
-.op:hover .mini i.on{background:#7fe3e7}
 body.edit .ch a{display:none}
 body.edit .card{outline:2px dashed rgba(79,193,198,.55);outline-offset:-2px;cursor:grab}
 body.edit .card>:not(.ch){pointer-events:none;opacity:.55}
@@ -104,19 +121,21 @@ body.edit .card.over{outline:3px solid var(--acc)}
 .burger{display:none;margin-right:auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--glass);cursor:pointer;place-items:center}
 @media(max-width:760px){.burger{display:grid}.main{padding:14px 14px 24px}}
 .clock{color:var(--mute);font-size:14px;white-space:nowrap}
-.me{display:flex;align-items:center;gap:10px;font-size:14px;padding:4px 6px 4px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--line)}
-.me i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#26346f;font-style:normal;font-weight:600}
-.me a{color:var(--mute);text-decoration:none;padding:6px 10px;border-radius:999px}.me a:hover{background:rgba(255,255,255,.1);color:var(--ink)}
+.me{display:flex;align-items:center;gap:10px;font-size:14px;padding:4px 6px 4px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--borda)}
+.me i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--avatar);font-style:normal;font-weight:600}
+.me a{color:var(--mute);text-decoration:none;padding:6px 10px;border-radius:999px}.me a:hover{background:var(--item2);color:var(--ink)}
 @container (max-width:900px){.clock{display:none}}
-@container (max-width:560px){#uname,.pers span{display:none}.greet{font-size:30px}}
+@container (max-width:560px){.greet{font-size:30px}}
+@container (max-width:440px){.top{gap:8px}.me i{display:none}.me{padding:4px}.greet{font-size:24px}}
 </style>
 <div class="main" id="main">
   <div class="top">
     <button class="burger" id="burger" aria-label="Abrir menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <h1 class="greet" id="greet">Olá</h1>
     <span class="clock" id="clock"></span>
-    <button class="pers" id="pers" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span>Personalizar</span></button>
-    <div class="me"><span id="uname">Minha conta</span><i id="uini"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg></i><a href="/.auth/logout">Sair</a></div>
+    <button class="pers" id="tema"><svg class="sol" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="lua" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+    <button class="pers" id="pers" aria-pressed="false" aria-label="Personalizar painel" title="Personalizar painel"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg></button>
+    <div class="me"><i id="uini" title="Minha conta"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6 8-6s7.2 2 8 6"/></svg></i><a href="/.auth/logout">Sair</a></div>
   </div>
   <div class="editbar glass" id="editbar" hidden>
     <div class="et"><b>Personalizando o seu painel</b><span>Arraste os blocos ou use as setas para mudar a ordem, e o botão de tamanho para redimensionar. Só você vê essas mudanças.</span></div>
@@ -125,7 +144,7 @@ body.edit .card.over{outline:3px solid var(--acc)}
   </div>
 
 <style>
-.grid{flex:1;display:grid;gap:20px;margin:clamp(12px,6vh,96px) 0 0 clamp(0px,9cqi,230px);grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(280px,1fr);grid-auto-flow:row dense;min-height:0}
+.grid{flex:1;display:grid;gap:20px;margin:clamp(4px,1.3vh,24px) 0 0 clamp(0px,2.2cqi,60px);grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(280px,1fr);grid-auto-flow:row dense;min-height:0}
 @media(min-width:1400px) and (min-height:760px){.main{height:100vh}.grid .card{min-height:0}}
 .sz-l{grid-column:span 2}.sz-a{grid-row:span 2}.sz-g{grid-column:span 2;grid-row:span 2}.sz-t{grid-column:1/-1}
 @container (max-width:1060px){.grid{margin-left:0;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(340px,auto)}}
@@ -136,27 +155,27 @@ body.edit .card.over{outline:3px solid var(--acc)}
 .ch i{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
 .ch i svg{width:20px;height:20px}
 .ch h2{font-size:19px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ch a{font-size:13px;color:var(--mute);text-decoration:none;padding:6px 10px;border-radius:8px;white-space:nowrap}.ch a:hover{background:rgba(255,255,255,.08);color:var(--ink)}
+.ch a{font-size:13px;color:var(--mute);text-decoration:none;padding:6px 10px;border-radius:8px;white-space:nowrap}.ch a:hover{background:var(--item2);color:var(--ink)}
 .body{flex:1;overflow:auto;margin:0 -6px;padding:0 6px;scrollbar-width:thin}
 ul{list-style:none;margin:0;padding:0}
 .vazio{color:var(--mute);font-size:15px;padding:6px 0}
-.badge{font:600 11px "Red Hat Text";padding:2px 7px;border-radius:6px;background:rgba(79,193,198,.2);color:var(--acc);margin-left:6px;font-style:normal;white-space:nowrap}
+.badge{font:600 11px "Red Hat Text";padding:2px 7px;border-radius:6px;background:var(--accfundo);color:var(--acctxt);flex:none;font-style:normal;white-space:nowrap}
 .small{font-size:13px;color:var(--mute)}
 </style>
 <main class="grid">
 
 <style>
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px;color:var(--mute)}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.chip{border:1px solid var(--filtroborda);background:none;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px;color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--filtro);color:#fff;border-color:var(--filtro);font-weight:600}
 .news{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:24px}
 .news li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
-.news time{display:grid;place-items:center;align-content:center;height:52px;border-radius:12px;background:rgba(255,255,255,.06);font:800 19px/1 "Red Hat Display"}
+.news time{display:grid;place-items:center;align-content:center;height:52px;border-radius:12px;background:var(--item);font:800 19px/1 "Red Hat Display"}
 .news time small{font:600 11px "Red Hat Text";color:var(--mute);margin-top:3px}
 .news b{display:block;font-weight:600}.news p{margin:2px 0 6px;color:var(--mute);font-size:14px}
 .tags{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:600}
-.tags span{padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--mute)}
-.tags .pin{background:rgba(79,193,198,.18);color:var(--acc)}.tags .new{background:rgba(247,228,99,.16);color:var(--warn)}
+.tags span{padding:2px 8px;border-radius:6px;background:var(--item2);color:var(--mute)}
+.tags .pin{background:var(--accfundo);color:var(--acctxt)}.tags .new{background:var(--avisofundo);color:var(--avisotxt)}
 </style>
 <section class="card glass" data-b="avisos">
   <div class="ch"><i style="background:#b0367a"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></i><h2>Avisos</h2></div>
@@ -171,15 +190,15 @@ ul{list-style:none;margin:0;padding:0}
 .td label{display:flex;align-items:center;gap:12px;min-height:46px;cursor:pointer;flex:1}
 .td input{appearance:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--mute);margin:0;cursor:pointer;flex:none;display:grid;place-items:center}
 .td input:checked{background:var(--acc);border-color:var(--acc)}
-.td input:checked::after{content:"";width:5px;height:9px;border:solid #06222a;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.td input:checked::after{content:"";width:5px;height:9px;border:solid var(--sobre);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
 .td .done span{text-decoration:line-through;color:var(--mute)}
-.td small{display:block;font-size:12px;color:var(--mute)}.td small.late{color:#ff8a73}
+.td small{display:block;font-size:12px;color:var(--mute)}.td small.late{color:var(--atraso);background:var(--atrasofundo);width:fit-content;border-radius:5px}[data-tema=claro] .td small.late{padding:0 6px;margin-left:-2px;font-weight:600}
 .tadd{margin-top:10px;flex:none}
 #tform{flex:none}
-#tform input[type=date]{flex:1.4;color-scheme:dark;min-width:0}
+#tform input[type=date]{flex:1.4;min-width:0}
 .td li.novo{animation:entra .35s ease}
 @keyframes entra{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.cnt{font:600 13px "Red Hat Text";color:var(--mute);background:rgba(255,255,255,.08);padding:2px 9px;border-radius:999px}
+.cnt{font:600 13px "Red Hat Text";color:var(--mute);background:var(--item2);padding:2px 9px;border-radius:999px}
 </style>
 <section class="card glass" data-b="todo">
   <div class="ch"><i style="background:#2564cf"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></svg></i><h2>Tarefas <span class="cnt" id="tcnt"></span></h2><a href="https://to-do.office.com/tasks/" target="_blank" rel="noopener">Abrir To Do</a></div>
@@ -196,7 +215,7 @@ ul{list-style:none;margin:0;padding:0}
 .big strong{font:800 52px/1 "Red Hat Display"}.big span{color:var(--mute)}
 .ml li a{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line);text-decoration:none}
 .ml li a:hover b{text-decoration:underline}
-.ml em{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#26346f;font:600 13px "Red Hat Text";font-style:normal}
+.ml em{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--avatar);font:600 13px "Red Hat Text";font-style:normal}
 .ml b{display:block;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ml span{font-size:13px;color:var(--mute)}
 </style>
 <section class="card glass" data-b="mail">
@@ -210,7 +229,8 @@ ul{list-style:none;margin:0;padding:0}
 .cal li:first-child{border-top:0}
 .cal .h{font:700 16px/1.15 "Red Hat Display"}.cal .h small{display:block;font:500 12px "Red Hat Text";color:var(--mute)}
 .cal b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cal span{font-size:13px;color:var(--mute)}
-.cal .past{opacity:.45}
+.cal .loc{display:flex;align-items:center;gap:7px}.cal .loc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal .past{opacity:var(--passou)}
 .cal .now{background:rgba(79,193,198,.1);margin:0 -10px;padding:10px;border-radius:12px;border-top-color:transparent}
 .cal .now+li{border-top-color:transparent}
 .join{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:10px;background:#5b5fc7;color:#fff;text-decoration:none;font-size:13px;font-weight:600}
@@ -223,25 +243,25 @@ ul{list-style:none;margin:0;padding:0}
 
 <style>
 .links{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));gap:8px}
-.lk{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.05);text-decoration:none;min-height:46px;font-weight:500;font-size:15px}
-.lk:hover{background:rgba(255,255,255,.1)}
+.lk{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--item);text-decoration:none;min-height:46px;font-weight:500;font-size:15px}
+.lk:hover{background:var(--item2)}
 .lk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 .fi{position:relative;display:grid;place-items:center;width:26px;height:26px;border-radius:7px;font:700 12px "Red Hat Display";font-style:normal;color:#fff;flex:none;overflow:hidden}
 .fi img{position:absolute;inset:0;width:100%;height:100%;background:#fff;object-fit:contain}
 .fi.logo{background:none!important;font-size:0;width:30px;height:30px;margin:0 -2px}.fi.logo img{background:none}
 .lk button{width:28px;height:28px;border:0;border-radius:8px;background:none;color:var(--mute);cursor:pointer;flex:none;opacity:.55}
-.lk:hover button,.lk button:focus-visible{opacity:1}.lk button:hover{background:rgba(255,255,255,.1);color:var(--ink)}
-.pen{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.05);cursor:pointer;display:grid;place-items:center;color:var(--mute);flex:none}
+.lk:hover button,.lk button:focus-visible{opacity:1}.lk button:hover{background:var(--item2);color:var(--ink)}
+.pen{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--item);cursor:pointer;display:grid;place-items:center;color:var(--mute);flex:none}
 .pen svg{width:18px;height:18px}
-.pen:hover{background:rgba(255,255,255,.12);color:var(--ink)}
-.pen[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#06222a}
+.pen:hover{background:var(--item2);color:var(--ink)}
+.pen[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--sobre)}
 body.edit .pen{display:none}
 .edtip,.restore,#addb{display:none}
 .editl .edtip{display:block;margin:0 0 10px;font-size:13px;color:var(--mute)}
 .editl #addb{display:block;margin-top:10px}.editl #addb[hidden]{display:none}
 .editl .restore{display:block;margin:12px auto 0;background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline;cursor:pointer;min-height:36px}
 .editl .links{grid-template-columns:minmax(0,1fr)}
-.editl .lk{cursor:grab;outline:1px dashed rgba(255,255,255,.18);outline-offset:-1px}
+.editl .lk{cursor:grab;outline:1px dashed var(--mute);outline-offset:-1px}
 .editl .lk.drag{opacity:.4}.editl .lk.over{outline:2px dashed var(--acc)}
 .lk button{opacity:1}
 .addbtn{border:1px dashed var(--line);background:none;border-radius:12px;min-height:46px;cursor:pointer;color:var(--mute);font-weight:500;width:100%}
@@ -249,10 +269,10 @@ body.edit .pen{display:none}
 form.addf{display:none;gap:8px;margin-top:10px;flex-direction:column}
 form.addf.open{display:flex}
 .addf h4{margin:0;font:600 14px "Red Hat Text"}
-.addf input{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.2);padding:0 12px}
+.addf input{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--campo);padding:0 12px}
 .addf div{display:flex;gap:8px}
 .addf button{flex:1;min-height:44px;border-radius:10px;border:0;cursor:pointer;font-weight:600}
-.addf .ok{background:var(--acc);color:#06222a}.addf .no{background:rgba(255,255,255,.08)}
+.addf .ok{background:var(--acc);color:var(--sobre)}.addf .no{background:var(--item2)}
 </style>
 <section class="card glass" data-b="links">
   <div class="ch"><i style="background:#1f9e8f"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></i><h2>Atalhos</h2><button class="pen" id="pen" aria-pressed="false" aria-label="Editar atalhos" title="Editar atalhos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button></div>
@@ -275,7 +295,7 @@ form.addf.open{display:flex}
 </div>
 
 <style>
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;padding:12px 18px;border-radius:12px;background:#1b2757;border:1px solid var(--line);transition:.25s;pointer-events:none;z-index:30;max-width:90vw}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;padding:12px 18px;border-radius:12px;background:var(--toast);border:1px solid var(--line);transition:.25s;pointer-events:none;z-index:30;max-width:90vw}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 <div class="toast" id="toast" role="status"></div>
@@ -334,6 +354,18 @@ $("burger").addEventListener("click",()=>menu(true));
 $("scrim").addEventListener("click",()=>menu(false));
 if(!mobile()&&ler("portal-menu",false))menu(true);
 
+// ---------- Tema claro e escuro ----------
+const raiz=document.documentElement,temaPc=matchMedia("(prefers-color-scheme:light)");
+function tema(t){
+  raiz.dataset.tema=t;
+  const rotulo=t==="claro"?"Mudar para o tema escuro":"Mudar para o tema claro";
+  $("tema").setAttribute("aria-label",rotulo);$("tema").title=rotulo;
+}
+tema(raiz.dataset.tema);
+$("tema").addEventListener("click",()=>{const t=raiz.dataset.tema==="claro"?"escuro":"claro";tema(t);gravar("portal-tema",t)});
+// Enquanto a pessoa não escolher, acompanha o tema do computador.
+temaPc.addEventListener("change",e=>{if(!ler("portal-tema",null))tema(e.matches?"claro":"escuro")});
+
 // ---------- Usuário logado (Azure + login Microsoft) ----------
 let nome="";
 function saudar(){
@@ -361,7 +393,7 @@ async function usuario(){
         const c=j.user_claims||[];
         token=j.access_token||"";userId=j.user_id||"";modo=token?"conta":"semtoken";
         nome=(c.find(x=>x.typ==="name")||{}).val||"";
-        if(nome){$("uname").textContent=nome;$("uini").textContent=nome.split(" ").filter(Boolean).slice(0,2).map(p=>p[0]).join("").toUpperCase()}
+        if(nome){$("uini").title=nome;$("uini").textContent=nome.split(" ").filter(Boolean).slice(0,2).map(p=>p[0]).join("").toUpperCase()}
       }
     }
   }catch(e){modo=LOCAL?"exemplo":"erro"}
@@ -551,7 +583,7 @@ function mostrarReunioes(lista){
     let tag="";
     if(acontecendo){tag='<em class="badge">Agora</em>';marcouProx=true}
     else if(!passou&&!marcouProx){tag='<em class="badge">Próxima</em>';marcouProx=true}
-    return `<li class="${passou?"past":acontecendo?"now":""}"><div class="h">${esc(r.s)}<small>até ${esc(r.e)}</small></div><div><b>${esc(r.t)}${tag}</b><span>${esc(r.l)}</span></div>${r.j&&!passou?`<a class="join" href="${esc(r.j)}" target="_blank" rel="noopener">Entrar</a>`:"<span></span>"}</li>`}).join("")||'<li class="vazio">Nenhuma reunião hoje.</li>';
+    return `<li class="${passou?"past":acontecendo?"now":""}"><div class="h">${esc(r.s)}<small>até ${esc(r.e)}</small></div><div><b title="${esc(r.t)}">${esc(r.t)}</b><div class="loc">${tag}<span>${esc(r.l)}</span></div></div>${r.j&&!passou?`<a class="join" href="${esc(r.j)}" target="_blank" rel="noopener">Entrar</a>`:"<span></span>"}</li>`}).join("")||'<li class="vazio">Nenhuma reunião hoje.</li>';
 }
 function mostrarEmails(qtd,lista){
   $("unread").textContent=qtd;
