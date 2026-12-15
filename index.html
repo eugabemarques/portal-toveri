@@ -19,9 +19,9 @@ document.documentElement.dataset.tema=t==="claro"||t==="escuro"?t:matchMedia("(p
   --acctxt:#80dde0;--accfundo:rgba(79,193,198,.18);--avisotxt:#f7e463;--avisofundo:rgba(247,228,99,.16);--atraso:#ff8a73;--atrasofundo:transparent;--campo:rgba(0,0,0,.2);--flutua:rgba(20,30,70,.92);--toast:#1b2757;--vago:rgba(255,255,255,.14);--passou:.45;
   --fundo:radial-gradient(60% 50% at 20% 5%,rgba(59,79,216,.55),transparent 70%),radial-gradient(50% 45% at 95% 30%,rgba(79,193,198,.26),transparent 70%),radial-gradient(60% 50% at 50% 115%,rgba(59,79,216,.35),transparent 70%)}
 /* No claro, o vidro leva um véu branco: sem ele o texto escuro some nas partes azuis do fundo */
-:root[data-tema=claro]{color-scheme:light;--bg:#c3d2f5;--ink:#0b1433;--mute:#0b1433;--glass:rgba(255,255,255,.5);--borda:rgba(255,255,255,.85);--line:rgba(11,20,51,.16);--acc:#0f6cbd;
-  --item:rgba(255,255,255,.35);--item2:rgba(255,255,255,.5);--menu:rgba(255,255,255,.12);--menucel:rgba(214,224,252,.94);--avatar:rgba(255,255,255,.5);--sobre:#fff;--filtro:#b0367a;--filtroborda:#fff;
-  --acctxt:#0b1433;--accfundo:rgba(79,193,198,.5);--avisotxt:#0b1433;--avisofundo:rgba(247,228,99,.75);--atraso:#8f1414;--atrasofundo:rgba(255,255,255,.55);--campo:rgba(255,255,255,.6);--flutua:rgba(240,244,255,.96);--toast:#f0f4ff;--vago:rgba(11,20,51,.2);--passou:.8;
+:root[data-tema=claro]{color-scheme:light;--bg:#c3d2f5;--ink:#0b1433;--mute:#0b1433;--glass:rgba(255,255,255,.25);--borda:rgba(255,255,255,.85);--line:rgba(11,20,51,.16);--acc:#0f6cbd;
+  --item:rgba(255,255,255,.25);--item2:rgba(255,255,255,.4);--menu:rgba(255,255,255,.12);--menucel:rgba(214,224,252,.94);--avatar:rgba(255,255,255,.5);--sobre:#fff;--filtro:#b0367a;--filtroborda:#fff;
+  --acctxt:#0b1433;--accfundo:rgba(79,193,198,.5);--avisotxt:#0b1433;--avisofundo:rgba(247,228,99,.75);--atraso:#8f1414;--atrasofundo:rgba(255,255,255,.55);--campo:rgba(255,255,255,.6);--flutua:rgba(240,244,255,.96);--toast:#f0f4ff;--vago:rgba(11,20,51,.2);--passou:.9;
   --fundo:url(imagens/fundo-claro.jpg) center/100% 100% no-repeat}
 body.exp{--sw:248px}
 *{box-sizing:border-box;min-width:0}
@@ -160,6 +160,7 @@ body.edit .card.over{outline:3px solid var(--acc)}
 ul{list-style:none;margin:0;padding:0}
 .vazio{color:var(--mute);font-size:15px;padding:6px 0}
 .badge{font:600 11px "Red Hat Text";padding:2px 7px;border-radius:6px;background:var(--accfundo);color:var(--acctxt);flex:none;font-style:normal;white-space:nowrap}
+[data-tema=claro] .badge{background:rgba(255,255,255,.6)}
 .small{font-size:13px;color:var(--mute)}
 </style>
 <main class="grid">
