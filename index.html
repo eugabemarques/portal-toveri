@@ -160,7 +160,7 @@ ul{list-style:none;margin:0;padding:0}
   <div class="ch"><i style="background:#b0367a"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></i><h2>Avisos</h2></div>
   <div class="chips" id="chips"></div>
   <div class="body"><ul class="news" id="news"></ul></div>
-  <span class="small" style="margin-top:8px">Avisos de exemplo, editados no arquivo avisos.json.</span>
+  <span class="small" id="anota" style="margin-top:8px" hidden>Avisos de exemplo. Os reais ficam no arquivo avisos.json.</span>
 </section>
 
 <style>
@@ -268,7 +268,7 @@ form.addf.open{display:flex}
 </section>
 
 </main>
-<p class="small" id="dsrc" style="margin:0">Tarefas, e-mails e agenda de exemplo. No Azure, vêm da sua conta Microsoft.</p>
+<p class="small" id="dsrc" style="margin:0"></p>
 </div>
 
 <style>
@@ -339,18 +339,48 @@ function saudar(){
   $("clock").textContent=d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})+" · "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
 }
 let token="",userId="";
+// "exemplo": fora do Azure, com dados fictícios · "conta": dados reais · "semlogin", "semtoken" e "erro": só mensagens, nunca dados fictícios
+let modo="carregando";
+const LOCAL=location.protocol==="file:"||["localhost","127.0.0.1"].includes(location.hostname);
+const ENTRAR='<a href="/.auth/login/aad?post_login_redirect_uri=/">Entrar com a conta Microsoft</a>';
 // Nome de exemplo para o protótipo (fora do Azure não há login). No Azure vem da conta Microsoft.
 const NOME_EXEMPLO="Gabriel";
 async function usuario(){
-  const exemplo=()=>{nome=NOME_EXEMPLO;saudar()};
   try{
-    const r=await fetch("/.auth/me");if(!r.ok)return exemplo();
-    const j=(await r.json())[0]||{},c=j.user_claims||[];
-    token=j.access_token||"";userId=j.user_id||"";
-    nome=(c.find(x=>x.typ==="name")||{}).val||"";
-    if(nome){$("uname").textContent=nome;$("uini").textContent=nome.split(" ").filter(Boolean).slice(0,2).map(p=>p[0]).join("").toUpperCase();saudar()}
-  }catch(e){exemplo()}
+    const r=await fetch("/.auth/me",{cache:"no-store"});
+    if(r.status===404)modo="exemplo";
+    else if(r.status===401||r.status===403)modo="semlogin";
+    else if(!r.ok)modo="erro";
+    else{
+      const j=(await r.json())[0];
+      if(!j)modo="semlogin";
+      else{
+        const c=j.user_claims||[];
+        token=j.access_token||"";userId=j.user_id||"";modo=token?"conta":"semtoken";
+        nome=(c.find(x=>x.typ==="name")||{}).val||"";
+        if(nome){$("uname").textContent=nome;$("uini").textContent=nome.split(" ").filter(Boolean).slice(0,2).map(p=>p[0]).join("").toUpperCase()}
+      }
+    }
+  }catch(e){modo=LOCAL?"exemplo":"erro"}
+  if(modo==="exemplo")nome=NOME_EXEMPLO;
+  saudar();
 }
+// O token da Microsoft dura cerca de 1 hora. Renova uma vez só, mesmo com várias chamadas ao mesmo tempo.
+let renovando=null;
+function renovar(){
+  return renovando??=(async()=>{
+    try{
+      if(!(await fetch("/.auth/refresh",{cache:"no-store"})).ok)return false;
+      const r=await fetch("/.auth/me",{cache:"no-store"});if(!r.ok)return false;
+      const novo=((await r.json())[0]||{}).access_token;if(!novo)return false;
+      token=novo;return true;
+    }catch(e){return false}
+    finally{renovando=null}
+  })();
+}
+function marcarExpirada(){$("dsrc").innerHTML="Sua sessão expirou. "+ENTRAR}
+const falha=(e,texto)=>aviso(e&&e.status===401?"Sua sessão expirou. Clique em Sair e entre de novo.":texto);
+const vazioErro=(e,texto)=>`<li class="vazio">${e&&e.status===401?"Sua sessão expirou. "+ENTRAR:texto}</li>`;
 
 // ---------- Avisos ----------
 let AVISOS=[],cat="Todos";
@@ -365,8 +395,11 @@ function avisos(){
 }
 $("chips").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b){cat=b.dataset.cat;avisos()}});
 async function carregarAvisos(){
-  try{const r=await fetch("avisos.json",{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();AVISOS=Array.isArray(j)?j:AVISOS_PADRAO}
-  catch(e){AVISOS=AVISOS_PADRAO}
+  try{const r=await fetch("avisos.json",{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();if(!Array.isArray(j))throw 0;AVISOS=j}
+  catch(e){
+    if(!LOCAL){$("news").innerHTML='<li class="vazio">Não foi possível carregar os avisos.</li>';return}
+    AVISOS=AVISOS_PADRAO;$("anota").hidden=false;
+  }
   avisos();
 }
 
@@ -376,7 +409,37 @@ const copiaPadrao=()=>ATALHOS.map(a=>({...a}));
 let lista=ler("portal-atalhos2",null);
 if(!Array.isArray(lista))lista=[...copiaPadrao(),...ler("portal-atalhos",[])];
 let editando=-1,arrastando=-1,editLinks=false;
-const salvarAtalhos=()=>gravar("portal-atalhos2",lista);
+// Com login, os atalhos ficam na conta da pessoa (OneDrive) e o navegador guarda uma cópia.
+// "local": só neste navegador · "conta": sincroniza · "espera" e "bloqueado": sem edição, para não gravar por cima do que está na conta
+let modoAtalhos="espera",filaAtalhos=Promise.resolve();
+const chaveAtalhos=()=>userId?"portal-atalhos2:"+userId:"portal-atalhos2";
+const chavePendente=()=>chaveAtalhos()+":pendente";
+function salvarAtalhos(){
+  gravar(chaveAtalhos(),lista);
+  if(modoAtalhos!=="conta")return;
+  gravar(chavePendente(),true);
+  const copia=JSON.parse(JSON.stringify(lista));
+  // em fila, para a última alteração ser sempre a última gravada
+  filaAtalhos=filaAtalhos.then(()=>gravarNaConta("atalhos.json",copia)).then(()=>gravar(chavePendente(),false))
+    .catch(e=>{gravar(chavePendente(),true);falha(e,"Não foi possível salvar os atalhos na sua conta. Ficaram salvos neste navegador.")});
+}
+async function carregarAtalhos(){
+  if(modo==="exemplo"){modoAtalhos="local";return}
+  if(modo!=="conta"&&modo!=="semtoken"){modoAtalhos="bloqueado";return}
+  const meus=ler(chaveAtalhos(),null),antigos=userId?ler("portal-atalhos2",null):null;
+  const daqui=Array.isArray(meus)?meus:Array.isArray(antigos)?antigos:null;
+  if(daqui)lista=daqui;
+  if(modo==="semtoken")modoAtalhos="local";
+  else try{
+    const daConta=await lerDaConta("atalhos.json");
+    modoAtalhos="conta";
+    if(Array.isArray(daConta)&&!ler(chavePendente(),false)){lista=daConta;gravar(chaveAtalhos(),lista)}
+    else if(daqui)salvarAtalhos();
+  }catch(e){modoAtalhos=e.status===403?"local":"bloqueado"}
+  // os atalhos antigos, sem dono, passam a ser de quem entrou primeiro neste navegador
+  if(antigos&&modoAtalhos!=="bloqueado"){gravar(chaveAtalhos(),lista);try{localStorage.removeItem("portal-atalhos2")}catch(e){}}
+  atalhos();
+}
 const cores=["#3b4fd8","#1f9e8f","#e8852c","#b0367a","#5b5fc7"];
 const dominio=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return u}};
 const icone=(a,i)=>`<i class="fi" style="background:${a.c||cores[i%cores.length]}">${esc((a.l||a.n||"?")[0].toUpperCase())}<img src="https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(dominio(a.u))}" alt=""></i>`;
@@ -389,7 +452,11 @@ function atalhos(){
   if(!editLinks)fecharForm();
 }
 document.addEventListener("error",e=>{if(e.target.matches&&e.target.matches(".fi img"))e.target.remove()},true);
-$("pen").addEventListener("click",()=>{editLinks=!editLinks;atalhos();if(!editLinks)aviso("Atalhos salvos.")});
+$("pen").addEventListener("click",()=>{
+  if(modoAtalhos==="espera"){aviso("Seus atalhos ainda estão carregando.");return}
+  if(modoAtalhos==="bloqueado"){aviso("Não foi possível carregar os atalhos da sua conta. Recarregue a página para editar.");return}
+  editLinks=!editLinks;atalhos();if(!editLinks)aviso("Edição concluída.");
+});
 function abrirForm(i){
   editando=i;const a=lista[i];
   $("ftitle").textContent=a?"Editar atalho":"Novo atalho";
@@ -444,11 +511,29 @@ const EX={
     {id:"6",t:"Organizar pastas no SharePoint",p:""}
   ]
 };
+async function chamar(path,opt={}){
+  const enviar=()=>fetch(GRAPH+path,{...opt,headers:{"Content-Type":"application/json",...(opt.headers||{}),Authorization:"Bearer "+token}});
+  const usado=token;
+  let r=await enviar();
+  if(r.status===401&&(token!==usado||await renovar()))r=await enviar();
+  if(r.status===401)marcarExpirada();
+  if(!r.ok)throw Object.assign(new Error(r.status),{status:r.status});
+  return r;
+}
 async function graph(path,opt={}){
-  const r=await fetch(GRAPH+path,{...opt,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json",Prefer:'outlook.timezone="E. South America Standard Time"',...(opt.headers||{})}});
-  if(!r.ok)throw new Error(r.status);
+  const r=await chamar(path,{...opt,headers:{Prefer:'outlook.timezone="E. South America Standard Time"',...(opt.headers||{})}});
   return r.status===204?null:r.json();
 }
+// Arquivos do portal na pasta do aplicativo, no OneDrive da pessoa. Devolve null se o arquivo ainda não existe.
+// Usa o downloadUrl porque o navegador pode bloquear o redirecionamento de ":/content" quando há token.
+async function lerDaConta(arquivo){
+  let info;
+  try{info=await graph("/me/drive/special/approot:/"+arquivo)}catch(e){if(e.status===404)return null;throw e}
+  const r=await fetch(info["@microsoft.graph.downloadUrl"],{cache:"no-store"});
+  if(!r.ok)throw new Error("download "+r.status);
+  return r.json();
+}
+const gravarNaConta=(arquivo,dados)=>chamar("/me/drive/special/approot:/"+arquivo+":/content",{method:"PUT",body:JSON.stringify(dados)});
 const hm=s=>String(s).slice(11,16);
 const minutos=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
 function mostrarReunioes(lista){
@@ -477,9 +562,9 @@ function mostrarTarefas(){
 $("todo").addEventListener("change",async e=>{
   const id=e.target.dataset.t,t=TAREFAS.find(x=>x.id===id);if(!t)return;
   t.ok=e.target.checked;mostrarTarefas();
-  if(token&&listaTodo){
+  if(modo!=="exemplo"){
     try{await graph(`/me/todo/lists/${listaTodo}/tasks/${id}`,{method:"PATCH",body:JSON.stringify({status:t.ok?"completed":"notStarted"})})}
-    catch(err){t.ok=!t.ok;mostrarTarefas();aviso("Não foi possível atualizar a tarefa no To Do.")}
+    catch(err){t.ok=!t.ok;mostrarTarefas();falha(err,"Não foi possível atualizar a tarefa no To Do.");return}
   }
   if(t.ok)aviso("Tarefa concluída.");
 });
@@ -488,43 +573,62 @@ function abrirTarefa(on){$("tform").classList.toggle("open",on);$("taddb").hidde
 $("taddb").addEventListener("click",()=>abrirTarefa(true));
 $("tcancel").addEventListener("click",()=>abrirTarefa(false));
 $("tform").addEventListener("keydown",e=>{if(e.key==="Escape")abrirTarefa(false)});
+let enviandoTarefa=false;
 $("tform").addEventListener("submit",async e=>{
   e.preventDefault();
-  const titulo=$("tt").value.trim();if(!titulo)return;
+  const titulo=$("tt").value.trim();if(!titulo||enviandoTarefa)return;
   const prazo=$("tp").value,nova={id:"n"+Date.now(),t:titulo,p:prazo,novo:true};
-  TAREFAS.unshift(nova);mostrarTarefas();
-  $("tt").value="";$("tp").value="";$("tt").focus();
-  if(token&&listaTodo){
+  if(modo!=="exemplo"){
+    // Só entra na lista depois que o To Do confirmar. Se falhar, o texto continua no formulário.
+    enviandoTarefa=true;
     try{
+      if(modo!=="conta")throw new Error(modo);
+      await prontoTodo();
       const corpo={title:titulo};
       if(prazo)corpo.dueDateTime={dateTime:prazo+"T00:00:00",timeZone:"E. South America Standard Time"};
-      const r=await graph(`/me/todo/lists/${listaTodo}/tasks`,{method:"POST",body:JSON.stringify(corpo)});
-      nova.id=r.id;mostrarTarefas();
-    }catch(err){TAREFAS=TAREFAS.filter(x=>x!==nova);mostrarTarefas();aviso("Não foi possível adicionar a tarefa no To Do.");return}
+      nova.id=(await graph(`/me/todo/lists/${listaTodo}/tasks`,{method:"POST",body:JSON.stringify(corpo)})).id;
+    }catch(err){falha(err,"A tarefa não foi salva no To Do. Tente de novo.");return}
+    finally{enviandoTarefa=false}
   }
+  TAREFAS.unshift(nova);mostrarTarefas();
+  if($("tt").value.trim()===titulo){$("tt").value="";$("tp").value=""}
+  $("tt").focus();
   aviso("Tarefa adicionada.");
 });
+// Carrega as tarefas uma vez. Se falhar, a próxima chamada tenta de novo.
+let cargaTodo=null;
+function prontoTodo(){
+  return cargaTodo??=(async()=>{
+    try{
+      const j=await graph("/me/todo/lists"),l=j.value.find(x=>x.wellknownListName==="defaultList")||j.value[0];
+      if(!l)throw new Error("sem lista");
+      const t=await graph(`/me/todo/lists/${l.id}/tasks?$filter=status ne 'completed'&$top=20`);
+      listaTodo=l.id;
+      TAREFAS=t.value.map(x=>({id:x.id,t:x.title,p:x.dueDateTime?x.dueDateTime.dateTime.slice(0,10):""}));mostrarTarefas();
+    }catch(e){cargaTodo=null;throw e}
+  })();
+}
 function usarExemplo(){
+  $("dsrc").textContent="Tarefas, e-mails e agenda de exemplo. No Azure, vêm da sua conta Microsoft.";
   mostrarReunioes(EX.reunioes);mostrarEmails(EX.naoLidos,EX.emails);
   TAREFAS=EX.tarefas.map(t=>({...t}));mostrarTarefas();
 }
 function meuDia(){
-  if(!token){usarExemplo();return}
+  if(modo==="exemplo"){usarExemplo();return}
+  if(modo!=="conta"){
+    const m=modo==="semlogin"?"Você não está conectado. "+ENTRAR:modo==="semtoken"?"O portal não recebeu acesso à sua conta Microsoft 365. Avise o TI.":"Não foi possível verificar o seu login. Recarregue a página.";
+    ["todo","mail","cal"].forEach(id=>{$(id).innerHTML=`<li class="vazio">${m}</li>`});
+    return;
+  }
   $("dsrc").textContent="Tarefas, e-mails e agenda da sua conta Microsoft · atualizado às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
   const d=new Date(),ini=new Date(d.getFullYear(),d.getMonth(),d.getDate()),fim=new Date(ini.getTime()+864e5);
   graph(`/me/calendarView?startDateTime=${ini.toISOString()}&endDateTime=${fim.toISOString()}&$select=subject,start,end,location,isAllDay,isOnlineMeeting,onlineMeeting&$orderby=start/dateTime&$top=20`)
     .then(j=>mostrarReunioes(j.value.filter(x=>!x.isAllDay).map(x=>({s:hm(x.start.dateTime),e:hm(x.end.dateTime),t:x.subject||"(sem assunto)",l:(x.location&&x.location.displayName)||(x.isOnlineMeeting?"Microsoft Teams":""),j:(x.onlineMeeting&&x.onlineMeeting.joinUrl)||""}))))
-    .catch(()=>{$("cal").innerHTML='<li class="vazio">Não foi possível carregar a agenda.</li>'});
+    .catch(e=>{$("cal").innerHTML=vazioErro(e,"Não foi possível carregar a agenda.")});
   Promise.all([graph("/me/mailFolders/inbox?$select=unreadItemCount"),graph("/me/mailFolders/inbox/messages?$filter=isRead eq false&$top=6&$select=subject,from,webLink")])
     .then(([f,m])=>mostrarEmails(f.unreadItemCount,m.value.map(x=>({t:x.subject||"(sem assunto)",d:(x.from&&x.from.emailAddress&&x.from.emailAddress.name)||"",u:x.webLink}))))
-    .catch(()=>{$("mail").innerHTML='<li class="vazio">Não foi possível carregar os e-mails.</li>'});
-  graph("/me/todo/lists").then(j=>{
-    const l=j.value.find(x=>x.wellknownListName==="defaultList")||j.value[0];if(!l){TAREFAS=[];mostrarTarefas();return}
-    listaTodo=l.id;
-    return graph(`/me/todo/lists/${l.id}/tasks?$filter=status ne 'completed'&$top=20`).then(t=>{
-      TAREFAS=t.value.map(x=>({id:x.id,t:x.title,p:x.dueDateTime?x.dueDateTime.dateTime.slice(0,10):""}));mostrarTarefas();
-    });
-  }).catch(()=>{$("todo").innerHTML='<li class="vazio">Não foi possível carregar as tarefas.</li>'});
+    .catch(e=>{$("mail").innerHTML=vazioErro(e,"Não foi possível carregar os e-mails.")});
+  prontoTodo().catch(e=>{$("todo").innerHTML=vazioErro(e,"Não foi possível carregar as tarefas.")});
 }
 
 // ---------- Painel personalizável (cada pessoa tem o seu) ----------
@@ -561,13 +665,13 @@ function montarPainel(){
 async function salvarPainel(){
   gravar("portal-painel:"+(userId||"local"),painel);
   if(token){
-    try{const r=await fetch(GRAPH+"/me/drive/special/approot:/painel.json:/content",{method:"PUT",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(painel)});if(!r.ok)throw 0}
-    catch(e){aviso("Não foi possível salvar o painel na sua conta. Ficou salvo neste navegador.")}
+    try{await gravarNaConta("painel.json",painel)}
+    catch(e){falha(e,"Não foi possível salvar o painel na sua conta. Ficou salvo neste navegador.")}
   }
 }
 async function carregarPainel(){
   let c=null;
-  if(token){try{const r=await fetch(GRAPH+"/me/drive/special/approot:/painel.json:/content",{headers:{Authorization:"Bearer "+token}});if(r.ok)c=await r.json()}catch(e){}}
+  if(token){try{c=await lerDaConta("painel.json")}catch(e){}}
   if(!c)c=ler("portal-painel:"+(userId||"local"),null);
   painel=normalizar(c);montarPainel();
 }
@@ -635,7 +739,7 @@ grade.addEventListener("dragend",()=>{arrastaBloco="";document.querySelectorAll(
 saudar();setInterval(saudar,30000);
 painel=normalizar(ler("portal-painel:local",null));montarPainel();
 atalhos();carregarAvisos();
-usuario().then(()=>{carregarPainel();meuDia()});
+usuario().then(()=>{carregarPainel();carregarAtalhos();meuDia()});
 }
 </script>
 </body>

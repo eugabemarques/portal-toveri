@@ -15,7 +15,7 @@ Os dois arquivos precisam ficar na mesma pasta.
 - **Tarefas** do Microsoft To Do: ver, concluir e adicionar tarefas
 - **E-mail**: quantidade de não lidos e os últimos e-mails
 - **Agenda de hoje**: reuniões do Outlook, com botão para entrar no Teams
-- **Atalhos**: editáveis pelo lápis (adicionar, editar, remover e reordenar)
+- **Atalhos**: editáveis pelo lápis (adicionar, editar, remover e reordenar) e salvos na conta de cada pessoa
 - **Personalizar**: cada pessoa reorganiza, oculta e redimensiona os blocos só para a própria conta
 
 ## Como atualizar
@@ -32,7 +32,8 @@ Os dois arquivos precisam ficar na mesma pasta.
    - `Calendars.Read`: agenda
    - `Mail.ReadBasic`: e-mails não lidos (só assunto e remetente)
    - `Tasks.ReadWrite`: tarefas do To Do
-   - `Files.ReadWrite.AppFolder`: salvar o painel personalizado de cada pessoa no OneDrive dela
+   - `Files.ReadWrite.AppFolder`: salvar o painel personalizado e os atalhos de cada pessoa no OneDrive dela
+   - `offline_access`: renovar o acesso sem pedir login de novo (incluir também nos parâmetros de login)
 5. Pedir ao administrador de TI que aprove essas permissões para a empresa, se necessário.
 
-Sem login (por exemplo, abrindo o arquivo direto no computador), o portal mostra dados de exemplo.
+Fora do Azure (por exemplo, abrindo o arquivo direto no computador), o portal mostra dados de exemplo. No Azure, se o login ou as permissões falharem, ele mostra uma mensagem no lugar dos dados.
