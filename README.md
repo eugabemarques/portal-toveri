@@ -5,7 +5,7 @@ Página inicial que reúne os sistemas internos da TOVERI (Gestão de Pessoas, A
 ## Arquivos
 - `index.html`: o portal completo (menu lateral, painel inicial e toda a lógica)
 - `avisos.json`: avisos exibidos no bloco Avisos. Edite este arquivo para publicar, alterar ou remover avisos.
-- `icones/`: logos oficiais do Microsoft 365 usados nos atalhos
+- `icones/`: logo da TOVERI (`toveri.svg`) e logos oficiais do Microsoft 365 usados nos atalhos
 
 Os dois arquivos e a pasta `icones` precisam ficar juntos na mesma pasta.
 
