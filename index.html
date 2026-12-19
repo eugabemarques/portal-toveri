@@ -162,6 +162,22 @@ ul{list-style:none;margin:0;padding:0}
 .badge{font:600 11px "Red Hat Text";padding:2px 7px;border-radius:6px;background:var(--accfundo);color:var(--acctxt);flex:none;font-style:normal;white-space:nowrap}
 [data-tema=claro] .badge{background:rgba(255,255,255,.6)}
 .small{font-size:13px;color:var(--mute)}
+/* Celular: cada bloco começa compacto (título e uma linha de resumo) e abre ao tocar */
+.abre,.resumo{display:none}
+@container (max-width:640px){
+  .grid{gap:12px;grid-auto-rows:auto;align-content:start}
+  .card{min-height:0;padding:16px 18px}
+  .card .ch{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .abre{display:grid;place-items:center;flex:none;width:36px;height:36px;margin:-4px -8px -4px 0;padding:0;border:0;border-radius:10px;background:none;color:var(--mute);cursor:pointer}
+  .abre svg{width:20px;height:20px;transition:transform .25s}
+  .card:not(.fechado) .abre svg{transform:rotate(180deg)}
+  .card.fechado .ch{margin-bottom:0}
+  .card.fechado>:not(.ch,.resumo),.card.fechado .ch>a,.card.fechado .pen{display:none}
+  .card.fechado .resumo{display:block;margin:4px 0 0 50px;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+  .resumo b{font-weight:600;color:var(--ink)}.resumo .late{color:var(--atraso)}.resumo .badge{margin-right:6px}
+  .card:not(.fechado)>:not(.ch){animation:entra .25s ease}
+  body.edit .abre{display:none}
+}
 </style>
 <main class="grid">
 
@@ -527,7 +543,7 @@ $("arestore").addEventListener("click",()=>{lista=copiaPadrao();salvarAtalhos();
 // ---------- Agenda, e-mails e To Do (Microsoft Graph) ----------
 // Permissões necessárias no Azure: Calendars.Read, Mail.ReadBasic, Tasks.ReadWrite
 const GRAPH="https://graph.microsoft.com/v1.0";
-let listaTodo="",TAREFAS=[];
+let listaTodo="",TAREFAS=[],REUNIOES=null;
 const EX={
   reunioes:[
     {s:"08:30",e:"09:00",t:"Alinhamento semanal do administrativo",l:"Sala de reunião",j:""},
@@ -577,6 +593,7 @@ const gravarNaConta=(arquivo,dados)=>chamar("/me/drive/special/approot:/"+arquiv
 const hm=s=>String(s).slice(11,16);
 const minutos=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
 function mostrarReunioes(lista){
+  REUNIOES=lista;
   const agora=new Date(),n=agora.getHours()*60+agora.getMinutes();
   let marcouProx=false;
   $("cal").innerHTML=lista.map(r=>{
@@ -775,6 +792,72 @@ grade.addEventListener("drop",e=>{
   if(a!==z){[o[a],o[z]]=[o[z],o[a]];montarPainel();salvarPainel()}
 });
 grade.addEventListener("dragend",()=>{arrastaBloco="";document.querySelectorAll(".card.drag,.card.over").forEach(x=>x.classList.remove("drag","over"))});
+
+// ---------- Blocos compactos no celular ----------
+// No celular cada bloco mostra só o título e um resumo; tocar abre o conteúdo completo.
+const plural=(n,um,varios)=>n+" "+(n===1?um:varios);
+const vazioDe=id=>{const v=$(id).querySelector(".vazio");return v?esc(v.textContent):""};
+const RESUMOS={
+  avisos(){
+    if(!AVISOS.length)return vazioDe("news")||"Carregando…";
+    const hoje=new Date();hoje.setHours(0,0,0,0);
+    const novos=AVISOS.filter(a=>(hoje-dt(a.data))/864e5<=7).length;
+    return plural(AVISOS.length,"aviso","avisos")+(novos?` · <b>${plural(novos,"novo","novos")}</b>`:"");
+  },
+  todo(){
+    if(!TAREFAS.length)return vazioDe("todo")||"Nenhuma tarefa pendente.";
+    const hoje=new Date();hoje.setHours(0,0,0,0);
+    const pend=TAREFAS.filter(t=>!t.ok),atrasadas=pend.filter(t=>t.p&&dt(t.p)<hoje).length;
+    if(!pend.length)return "Tudo concluído";
+    return plural(pend.length,"pendente","pendentes")+(atrasadas?` · <span class="late">${plural(atrasadas,"atrasada","atrasadas")}</span>`:"");
+  },
+  mail(){
+    const n=$("unread").textContent;
+    if(n==="–")return vazioDe("mail")||"Carregando…";
+    return n==="0"?"Nenhum e-mail não lido":`<b>${esc(n)}</b> ${n==="1"?"não lido":"não lidos"}`;
+  },
+  cal(){
+    if(!REUNIOES)return vazioDe("cal")||"Carregando…";
+    if(!REUNIOES.length)return "Nenhuma reunião hoje";
+    const agora=new Date(),n=agora.getHours()*60+agora.getMinutes();
+    const r=REUNIOES.find(x=>minutos(x.e)>n);
+    if(!r)return "Nenhuma reunião restante hoje";
+    return `<em class="badge">${minutos(r.s)<=n?"Agora":"Próxima"}</em><b>${esc(r.s)}</b> · ${esc(r.t)}`;
+  },
+  links(){
+    if(!lista.length)return "Nenhum atalho";
+    const nomes=lista.slice(0,3).map(a=>esc(a.n)),resto=lista.length-3;
+    return resto>0?nomes.join(", ")+" e mais "+resto:nomes.join(", ").replace(/, ([^,]*)$/," e $1");
+  }
+};
+function atualizarResumos(){
+  document.querySelectorAll(".card[data-b]").forEach(c=>{
+    const el=c.querySelector(".resumo"),f=RESUMOS[c.dataset.b];if(!el||!f)return;
+    const html=f();if(el._html!==html){el._html=html;el.innerHTML=html}
+  });
+}
+function alternar(c,abrir){
+  c.classList.toggle("fechado",!abrir);
+  const b=c.querySelector(".abre");b.setAttribute("aria-expanded",abrir);b.setAttribute("aria-label",(abrir?"Recolher ":"Mostrar ")+BLOCOS[c.dataset.b]);
+}
+document.querySelectorAll(".card[data-b]").forEach(c=>{
+  const ch=c.querySelector(".ch");
+  ch.insertAdjacentHTML("beforeend",`<button class="abre">${SVG('<path d="m6 9 6 6 6-6"/>')}</button>`);
+  ch.insertAdjacentHTML("afterend",'<p class="resumo"></p>');
+  alternar(c,false);
+});
+grade.addEventListener("click",e=>{
+  const c=e.target.closest(".card[data-b]");
+  if(!c||document.body.classList.contains("edit")||!e.target.closest(".ch,.resumo"))return;
+  if(e.target.closest("a,input,button:not(.abre)"))return;
+  if(getComputedStyle(c.querySelector(".abre")).display==="none")return; // fora do celular não recolhe
+  alternar(c,c.classList.contains("fechado"));
+});
+// Atualiza os resumos quando o conteúdo dos blocos muda e a cada 30 s (para a próxima reunião)
+let resumoPendente=false;
+new MutationObserver(()=>{if(resumoPendente)return;resumoPendente=true;requestAnimationFrame(()=>{resumoPendente=false;atualizarResumos()})})
+  .observe(grade,{childList:true,subtree:true,characterData:true});
+setInterval(atualizarResumos,30000);
 
 saudar();setInterval(saudar,30000);
 painel=normalizar(ler("portal-painel:local",null));montarPainel();
