@@ -180,7 +180,7 @@ ul{list-style:none;margin:0;padding:0}
   .abre svg{width:20px;height:20px;transition:transform .25s}
   .card:not(.fechado) .abre svg{transform:rotate(180deg)}
   .card.fechado .ch{margin-bottom:0}
-  .card.fechado>:not(.ch,.resumo),.card.fechado .ch>a,.card.fechado .pen{display:none}
+  .card.fechado>:not(.ch,.resumo),.card.fechado .ch>a,.card.fechado .pen,.card.fechado .novo{display:none}
   .card.fechado .resumo{display:block;margin:4px 0 0 50px;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
   .resumo b{font-weight:600;color:var(--ink)}.resumo .late{color:var(--atraso)}.resumo .badge{margin-right:6px}
   .card:not(.fechado)>:not(.ch){animation:entra .25s ease}
@@ -204,12 +204,48 @@ ul{list-style:none;margin:0;padding:0}
 .tags{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:600}
 .tags span{padding:2px 8px;border-radius:6px;background:var(--item2);color:var(--mute)}
 .tags .pin{background:var(--accfundo);color:var(--acctxt)}.tags .new{background:var(--avisofundo);color:var(--avisotxt)}
+.news li{grid-template-columns:52px minmax(0,1fr) auto}
+.news p{white-space:pre-line}
+.news .bolo{font-size:26px;background:var(--avisofundo)}
+.tags .ag{background:var(--accfundo);color:var(--acctxt)}
+.tags .ok{background:rgba(95,224,160,.18);color:#5fe0a0}[data-tema=claro] .tags .ok{background:rgba(255,255,255,.6);color:#0b6b3a}
+.ciente{font:600 12px "Red Hat Text";padding:2px 10px;border-radius:6px;border:1px solid var(--acc);background:none;color:var(--ink);cursor:pointer}
+.ciente:hover{background:var(--accfundo)}
+.news .rm{width:30px;height:30px;border:0;border-radius:8px;background:none;color:var(--mute);cursor:pointer;align-self:start;opacity:.45}
+.news li:hover .rm,.news .rm:focus-visible{opacity:1}
+.news .rm:hover{background:var(--item2);color:var(--ink)}
+.novo{flex:none;font:600 13px "Red Hat Text";min-height:34px;padding:0 14px;border-radius:999px;border:0;background:var(--filtro);color:#fff;cursor:pointer;white-space:nowrap}
+.novo:hover{filter:brightness(1.1)}
+body.edit .novo{display:none}
+/* Janelas (novo aviso e ciência) */
+.dlg{width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:22px;border-radius:20px;border:1px solid var(--borda);background:var(--flutua);color:var(--ink);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.dlg::backdrop{background:rgba(5,10,30,.55)}
+.dlg [hidden]{display:none!important}
+.dlg h3{font-size:23px;margin:2px 0 12px}
+.dlg label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;margin-bottom:12px}
+.dlg input:not([type=checkbox]):not([type=radio]),.dlg textarea{font:inherit;font-weight:400;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--campo);padding:8px 12px;color:var(--ink)}
+.dlg textarea{resize:vertical;min-height:90px}
+.dlg .chk{flex-direction:row;align-items:center;gap:8px;font-weight:500}
+.dlg input[type=checkbox],.dlg input[type=radio]{width:18px;height:18px;accent-color:var(--acc);margin:0}
+.dlg .duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));column-gap:12px}
+.dlg .eb{justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+.dlg .nota{font-size:13px;color:var(--mute);margin:4px 0 8px}
+.seg{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.seg label{flex-direction:row;margin:0}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--filtroborda);color:var(--mute);cursor:pointer;font-weight:600}
+.seg input:checked+span{background:var(--filtro);border-color:var(--filtro);color:#fff}
+.seg input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.quando{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.quando .chk{margin:0}
+#dcTexto{white-space:pre-line;color:var(--mute);margin:10px 0 6px}
+#dciencia .small{margin:0}
 </style>
 <section class="card glass" data-b="avisos">
-  <div class="ch"><i style="background:#b0367a"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></i><h2>Avisos</h2></div>
+  <div class="ch"><i style="background:#b0367a"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/></svg></i><h2>Avisos</h2><button class="novo" id="novoAviso" hidden>+ Novo aviso</button></div>
   <div class="chips" id="chips"></div>
   <div class="body"><ul class="news" id="news"></ul></div>
-  <span class="small" id="anota" style="margin-top:8px" hidden>Avisos de exemplo. Os reais ficam no arquivo avisos.json.</span>
+  <span class="small" id="anota" style="margin-top:8px" hidden></span>
 </section>
 
 <style>
@@ -327,6 +363,48 @@ form.addf.open{display:flex}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 <div class="toast" id="toast" role="status"></div>
+<dialog class="dlg" id="dnovo" aria-labelledby="dnovoT">
+  <form id="fnovo" novalidate>
+    <h3 id="dnovoT">Novo aviso</h3>
+    <div class="seg" role="radiogroup" aria-label="Tipo de aviso">
+      <label><input type="radio" name="tipo" value="aviso" checked><span>Comunicado</span></label>
+      <label><input type="radio" name="tipo" value="aniversario"><span>🎂 Aniversário</span></label>
+    </div>
+    <div id="nAviso">
+      <label>Título<input name="titulo" maxlength="120" autocomplete="off"></label>
+      <label>Texto<textarea name="texto" maxlength="2000"></textarea></label>
+      <label>Categoria<input name="categoria" list="nCats" maxlength="40" placeholder="Ex.: RH, Segurança, Sistemas" autocomplete="off"><datalist id="nCats"></datalist></label>
+      <label class="chk"><input type="checkbox" name="fixado"> Fixar no topo da lista</label>
+      <div class="quando" role="radiogroup" aria-label="Quando publicar">
+        <label class="chk"><input type="radio" name="quando" value="agora" checked> Publicar agora</label>
+        <label class="chk"><input type="radio" name="quando" value="agendar"> Agendar</label>
+      </div>
+      <div class="duas">
+        <label id="nPublicarL" hidden>Publicar em<input type="datetime-local" name="publicar"></label>
+        <label>Sai do ar em (opcional)<input type="date" name="expira"></label>
+      </div>
+    </div>
+    <div id="nAniv" hidden>
+      <div class="duas">
+        <label>Nome do aniversariante<input name="nome" maxlength="80" autocomplete="off"></label>
+        <label>Setor (opcional)<input name="setor" maxlength="60" autocomplete="off"></label>
+      </div>
+      <label>Dia do aniversário<input type="date" name="dia"></label>
+      <label class="chk"><input type="checkbox" name="anual" checked> Repetir todo ano</label>
+      <label>Mensagem (opcional)<textarea name="msg" maxlength="500" placeholder="Se ficar em branco: Hoje é aniversário de … Deixe seus parabéns! 🎉"></textarea></label>
+    </div>
+    <p class="nota" id="nNota"></p>
+    <div class="eb"><button type="button" id="nCancelar">Cancelar</button><button class="ok" id="nEnviar">Publicar</button></div>
+  </form>
+</dialog>
+<dialog class="dlg" id="dciencia" aria-labelledby="dcT">
+  <p class="small" id="dcPos"></p>
+  <h3 id="dcT"></h3>
+  <div class="tags" id="dcTags"></div>
+  <p id="dcTexto"></p>
+  <p class="small" id="dcAutor"></p>
+  <div class="eb"><button id="dcDepois">Ler depois</button><button class="ok" id="dcOk">Li e estou ciente</button></div>
+</dialog>
 <div class="pop" id="pop" role="dialog" aria-label="Tamanho do bloco"><h4 id="popt">Tamanho do bloco</h4><div class="ops" id="ops"></div></div>
 
 <script>
@@ -348,6 +426,13 @@ const ATALHOS=[
   {n:"Word",u:"https://www.office.com/launch/word",c:"#185abd",l:"W",i:"icones/word.svg"}
 ];
 const AVISOS_PADRAO=[{data:"2026-12-14",categoria:"Sistemas",titulo:"Portal TOVERI em testes",texto:"Nova página inicial reunindo todos os sistemas internos.",fixado:true}];
+// Avisos no SharePoint (passo a passo em AVISOS-SHAREPOINT.md). Enquanto "site" estiver vazio, o portal lê o avisos.json.
+const SHAREPOINT={
+  site:"",                    // ex.: "toveri.sharepoint.com:/sites/Intranet"
+  avisos:"AvisosPortal",      // lista com os avisos
+  ciencias:"CienciasPortal",  // lista com quem deu ciência
+  publicadores:""             // id do grupo do Microsoft 365 de quem pode publicar avisos
+};
 // =========================================================
 
 const ICONES={
@@ -403,7 +488,7 @@ function saudar(){
   $("greet").textContent="Olá"+(nome?", "+nome.split(" ")[0]:"");
   $("clock").textContent=d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})+" · "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
 }
-let token="",userId="";
+let token="",userId="",email="";
 // "exemplo": fora do Azure, com dados fictícios · "conta": dados reais · "semlogin", "semtoken" e "erro": só mensagens, nunca dados fictícios
 let modo="carregando";
 const LOCAL=location.protocol==="file:"||["localhost","127.0.0.1"].includes(location.hostname);
@@ -423,6 +508,7 @@ async function usuario(){
         const c=j.user_claims||[];
         token=j.access_token||"";userId=j.user_id||"";modo=token?"conta":"semtoken";
         nome=(c.find(x=>x.typ==="name")||{}).val||"";
+        email=(c.find(x=>x.typ==="preferred_username"||/emailaddress$|\/upn$/.test(x.typ))||{}).val||userId;
         if(nome){$("uini").title=nome;$("uini").textContent=nome.split(" ").filter(Boolean).slice(0,2).map(p=>p[0]).join("").toUpperCase()}
       }
     }
@@ -448,25 +534,223 @@ const falha=(e,texto)=>aviso(e&&e.status===401?"Sua sessão expirou. Clique em S
 const vazioErro=(e,texto)=>`<li class="vazio">${e&&e.status===401?"Sua sessão expirou. "+ENTRAR:texto}</li>`;
 
 // ---------- Avisos ----------
-let AVISOS=[],cat="Todos";
+// "sharepoint": avisos e ciências nas listas do SharePoint · "arquivo": só leitura do avisos.json, sem pop-up
+// "exemplo": fora do Azure; o que for publicado ou confirmado fica só neste navegador
+let AVISOS=[],cat="Todos",CIENTES=new Set(),publicador=false,modoAvisos="carregando",siteId="",filaCiencia=[];
+const data=s=>!s?new Date(NaN):/^\d{4}-\d{2}-\d{2}$/.test(s)?dt(s):new Date(s);
+const meiaNoite=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
+const fmtData=d=>d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});
+const fmtHora=d=>fmtData(d)+(d.getHours()||d.getMinutes()?" às "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}):"");
+const registra=()=>modoAvisos==="sharepoint"||modoAvisos==="exemplo";
+// Aniversário com "repetir todo ano": aparece no mesmo dia e mês, a partir do ano escolhido
+function proximaData(a){
+  const d=meiaNoite(data(a.publicar));
+  if(a.tipo!=="aniversario"||!a.anual)return a.tipo==="aniversario"?d:data(a.publicar);
+  const hoje=meiaNoite(new Date());if(d>=hoje)return d;
+  const x=new Date(hoje.getFullYear(),d.getMonth(),d.getDate());
+  return x<hoje?new Date(hoje.getFullYear()+1,d.getMonth(),d.getDate()):x;
+}
+function estado(a){
+  const agora=new Date(),hoje=meiaNoite(agora);
+  if(a.tipo==="aniversario"){
+    const d=meiaNoite(data(a.publicar));
+    if(d>hoje)return "agendado";
+    if(+d===+hoje||(a.anual&&d.getMonth()===hoje.getMonth()&&d.getDate()===hoje.getDate()))return "publicado";
+    return a.anual?"agendado":"expirado";
+  }
+  if(data(a.publicar)>agora)return "agendado";
+  if(a.expira){const e=data(a.expira);if(!isNaN(e)&&meiaNoite(e).getTime()+864e5<=agora)return "expirado"}
+  return "publicado";
+}
+const visiveis=()=>AVISOS.filter(a=>estado(a)==="publicado");
+const agendados=()=>AVISOS.filter(a=>estado(a)==="agendado").sort((a,b)=>proximaData(a)-proximaData(b));
+const pendentes=()=>registra()?visiveis().filter(a=>a.tipo==="aviso"&&!CIENTES.has(a.id)).sort((a,b)=>(!!b.fixado-!!a.fixado)||(data(b.publicar)-data(a.publicar))):[];
+const ehNovo=a=>a.tipo==="aviso"&&(new Date()-data(a.publicar))/864e5<=7;
+function itemAviso(a,ag){
+  const bday=a.tipo==="aniversario",d=ag?proximaData(a):bday?new Date():data(a.publicar);
+  const tags=[
+    a.fixado&&!ag?'<span class="pin">Fixado</span>':"",
+    !ag&&ehNovo(a)?'<span class="new">Novo</span>':"",
+    ag?`<span class="ag">Agendado · ${esc(bday?fmtData(d):fmtHora(d))}${bday&&a.anual?" · todo ano":""}</span>`:"",
+    `<span>${esc(bday?"Aniversário":a.categoria||"Geral")}</span>`,
+    bday&&a.setor?`<span>${esc(a.setor)}</span>`:"",
+    !ag&&!bday&&registra()?(CIENTES.has(a.id)?'<span class="ok">✓ Ciente</span>':`<button class="ciente" data-ciente="${esc(a.id)}">Confirmar leitura</button>`):""
+  ].join("");
+  const rm=publicador?`<button class="rm" data-rm-aviso="${esc(a.id)}" aria-label="Excluir o aviso ${esc(a.titulo)}" title="Excluir aviso">✕</button>`:"";
+  const quadro=bday?'<time class="bolo" aria-hidden="true">🎂</time>':`<time>${String(d.getDate()).padStart(2,"0")}<small>${MES[d.getMonth()]}</small></time>`;
+  return `<li>${quadro}<div><b>${esc(a.titulo)}</b><p>${esc(a.texto)}</p><div class="tags">${tags}</div></div>${rm}</li>`;
+}
 function avisos(){
-  const cats=["Todos",...new Set(AVISOS.map(a=>a.categoria).filter(Boolean))];
-  $("chips").innerHTML=cats.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join("");
-  const hoje=new Date();hoje.setHours(0,0,0,0);
-  const lista=AVISOS.filter(a=>cat==="Todos"||a.categoria===cat).sort((a,b)=>(!!b.fixado-!!a.fixado)||(dt(b.data)-dt(a.data)));
-  $("news").innerHTML=lista.map(a=>{
-    const d=dt(a.data),novo=(hoje-d)/864e5<=7;
-    return `<li><time>${String(d.getDate()).padStart(2,"0")}<small>${MES[d.getMonth()]}</small></time><div><b>${esc(a.titulo)}</b><p>${esc(a.texto)}</p><div class="tags">${a.fixado?'<span class="pin">Fixado</span>':""}${novo?'<span class="new">Novo</span>':""}<span>${esc(a.categoria)}</span></div></div></li>`}).join("")||'<li class="vazio">Nenhum aviso nesta categoria.</li>';
+  const vis=visiveis(),ag=publicador?agendados():[];
+  const cats=["Todos",...new Set(vis.map(a=>a.tipo==="aniversario"?"Aniversário":a.categoria||"Geral"))];
+  if(ag.length)cats.push("Agendados");
+  if(!cats.includes(cat))cat="Todos";
+  $("chips").innerHTML=cats.map(c=>`<button class="chip" data-cat="${esc(c)}" aria-pressed="${c===cat}">${esc(c==="Agendados"?`Agendados (${ag.length})`:c)}</button>`).join("");
+  if(cat==="Agendados"){$("news").innerHTML=ag.map(a=>itemAviso(a,true)).join("");return}
+  // aniversários do dia primeiro, depois os fixados, depois os mais recentes
+  const lista=vis.filter(a=>cat==="Todos"||(a.tipo==="aniversario"?"Aniversário":a.categoria||"Geral")===cat)
+    .sort((a,b)=>((b.tipo==="aniversario")-(a.tipo==="aniversario"))||(!!b.fixado-!!a.fixado)||(data(b.publicar)-data(a.publicar)));
+  $("news").innerHTML=lista.map(a=>itemAviso(a,false)).join("")||`<li class="vazio">${cat==="Todos"?"Nenhum aviso no momento.":"Nenhum aviso nesta categoria."}</li>`;
 }
 $("chips").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b){cat=b.dataset.cat;avisos()}});
-async function carregarAvisos(){
-  try{const r=await fetch("avisos.json",{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();if(!Array.isArray(j))throw 0;AVISOS=j}
-  catch(e){
-    if(!LOCAL){$("news").innerHTML='<li class="vazio">Não foi possível carregar os avisos.</li>';return}
-    AVISOS=AVISOS_PADRAO;$("anota").hidden=false;
-  }
-  avisos();
+
+// Leitura dos avisos
+const listaSP=n=>`/sites/${siteId}/lists/${encodeURIComponent(n)}`;
+const doSharePoint=x=>{const f=x.fields||{};return{id:String(x.id),titulo:f.Title||"",texto:f.Texto||"",categoria:f.Categoria||"",
+  tipo:f.Tipo==="Aniversario"?"aniversario":"aviso",fixado:!!f.Fixado,publicar:f.PublicarEm||x.createdDateTime,expira:f.ExpiraEm||"",
+  nome:f.Aniversariante||"",setor:f.Setor||"",anual:!!f.RepetirAnual,autor:(x.createdBy&&x.createdBy.user&&x.createdBy.user.displayName)||""}};
+const doArquivo=(a,i)=>({id:"arquivo-"+i,titulo:a.titulo||"",texto:a.texto||"",categoria:a.categoria||"",tipo:a.tipo==="aniversario"?"aniversario":"aviso",
+  fixado:!!a.fixado,publicar:a.publicar||a.data,expira:a.expira||"",nome:a.nome||"",setor:a.setor||"",anual:!!a.anual,autor:a.autor||""});
+async function lerArquivo(){
+  const r=await fetch("avisos.json",{cache:"no-store"});if(!r.ok)throw 0;
+  const j=await r.json();if(!Array.isArray(j))throw 0;return j.map(doArquivo);
 }
+// Exemplo: avisos do arquivo + o que foi publicado ou excluído neste navegador
+const EXEMPLO_AVISOS="portal-avisos-exemplo",EXEMPLO_CIENCIAS="portal-ciencias-exemplo";
+function exemploLocal(){const e=ler(EXEMPLO_AVISOS,{});return{novos:Array.isArray(e.novos)?e.novos:[],removidos:Array.isArray(e.removidos)?e.removidos:[]}}
+async function carregarAvisos(){
+  try{
+    if(modo==="exemplo"){
+      let base;try{base=await lerArquivo()}catch(e){base=AVISOS_PADRAO.map(doArquivo)}
+      const hoje=new Date(),iso=`${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,"0")}-${String(hoje.getDate()).padStart(2,"0")}`;
+      base.push({id:"exemplo-aniversario",titulo:"Feliz aniversário, Mariana!",texto:"Hoje é aniversário da Mariana Costa (Operações). Deixe seus parabéns! 🎉",categoria:"",tipo:"aniversario",fixado:false,publicar:iso,expira:"",nome:"Mariana Costa",setor:"Operações",anual:true,autor:""});
+      const loc=exemploLocal();
+      AVISOS=[...base,...loc.novos].filter(a=>!loc.removidos.includes(a.id));
+      CIENTES=new Set(ler(EXEMPLO_CIENCIAS,[]));publicador=true;modoAvisos="exemplo";
+      $("anota").textContent="Exemplo: o que você publicar ou confirmar fica só neste navegador.";$("anota").hidden=false;
+    }else if(modo==="conta"&&SHAREPOINT.site){
+      if(!siteId)siteId=(await graph("/sites/"+SHAREPOINT.site+"?$select=id")).id;
+      const campos="Title,Texto,Categoria,Tipo,Fixado,PublicarEm,ExpiraEm,Aniversariante,Setor,RepetirAnual";
+      const [itens,meus,grupo]=await Promise.all([
+        graph(listaSP(SHAREPOINT.avisos)+`/items?$expand=fields($select=${campos})&$top=999`),
+        graph(listaSP(SHAREPOINT.ciencias)+`/items?$expand=fields($select=AvisoId)&$filter=fields/Email eq '${encodeURIComponent(email.replace(/'/g,"''"))}'&$top=999`,{headers:{Prefer:"HonorNonIndexedQueriesWarningMayFailRandomly"}}),
+        SHAREPOINT.publicadores?graph("/me/checkMemberGroups",{method:"POST",body:JSON.stringify({groupIds:[SHAREPOINT.publicadores]})}).catch(()=>({value:[]})):{value:[]}
+      ]);
+      AVISOS=itens.value.map(doSharePoint);
+      CIENTES=new Set(meus.value.map(x=>String((x.fields||{}).AvisoId)));
+      publicador=grupo.value.includes(SHAREPOINT.publicadores);modoAvisos="sharepoint";
+    }else{AVISOS=await lerArquivo();modoAvisos="arquivo"}
+  }catch(e){
+    modoAvisos="erro";$("chips").innerHTML="";
+    $("news").innerHTML=vazioErro(e,"Não foi possível carregar os avisos.");return;
+  }
+  $("novoAviso").hidden=!publicador;
+  avisos();
+  if(!document.body.classList.contains("edit"))abrirCiencia();
+}
+
+// Ciência: pop-up com os avisos que a pessoa ainda não confirmou
+async function darCiencia(a){
+  if(modoAvisos==="exemplo"){CIENTES.add(a.id);gravar(EXEMPLO_CIENCIAS,[...CIENTES]);return}
+  await graph(listaSP(SHAREPOINT.ciencias)+"/items",{method:"POST",body:JSON.stringify({fields:{Title:a.titulo,AvisoId:a.id,Email:email,Nome:nome}})});
+  CIENTES.add(a.id);
+}
+function mostrarCiencia(){
+  const a=filaCiencia[0];if(!a){$("dciencia").close();return}
+  const total=filaCiencia.length+CIENTES.size-cientesAntes,pos=total-filaCiencia.length+1;
+  $("dcPos").textContent=total>1?`Aviso novo · ${pos} de ${total}`:"Aviso novo";
+  $("dcT").textContent=a.titulo;$("dcTexto").textContent=a.texto;
+  $("dcTags").innerHTML=(a.fixado?'<span class="pin">Fixado</span>':"")+`<span>${esc(a.categoria||"Geral")}</span>`;
+  const d=data(a.publicar);
+  $("dcAutor").textContent="Publicado em "+fmtHora(d)+(a.autor?" por "+a.autor:"");
+  $("dcOk").disabled=false;
+}
+let cientesAntes=0;
+function abrirCiencia(){
+  filaCiencia=pendentes();if(!filaCiencia.length||$("dciencia").open||$("dnovo").open)return;
+  cientesAntes=CIENTES.size;mostrarCiencia();$("dciencia").showModal();
+}
+$("dcOk").addEventListener("click",async()=>{
+  const a=filaCiencia[0];if(!a)return;$("dcOk").disabled=true;
+  try{await darCiencia(a)}catch(e){$("dcOk").disabled=false;falha(e,"Não foi possível registrar a sua ciência. Tente de novo.");return}
+  filaCiencia.shift();avisos();
+  if(filaCiencia.length)mostrarCiencia();else{$("dciencia").close();aviso("Obrigado! Sua ciência foi registrada.")}
+});
+$("dcDepois").addEventListener("click",()=>$("dciencia").close());
+$("news").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-ciente]");
+  if(b){
+    const a=AVISOS.find(x=>x.id===b.dataset.ciente);if(!a)return;b.disabled=true;
+    try{await darCiencia(a);avisos();aviso("Ciência registrada.")}catch(err){b.disabled=false;falha(err,"Não foi possível registrar a sua ciência.")}
+    return;
+  }
+  const rm=e.target.closest("[data-rm-aviso]");
+  if(rm){
+    const a=AVISOS.find(x=>x.id===rm.dataset.rmAviso);if(!a||!confirm(`Excluir o aviso "${a.titulo}"? Ele some do portal para todos.`))return;
+    try{
+      if(modoAvisos==="exemplo"){const loc=exemploLocal();loc.novos=loc.novos.filter(x=>x.id!==a.id);loc.removidos.push(a.id);gravar(EXEMPLO_AVISOS,loc)}
+      else await graph(listaSP(SHAREPOINT.avisos)+"/items/"+encodeURIComponent(a.id),{method:"DELETE"});
+      AVISOS=AVISOS.filter(x=>x!==a);avisos();aviso("Aviso excluído.");
+    }catch(err){falha(err,"Não foi possível excluir o aviso.")}
+  }
+});
+
+// Novo aviso (só para quem está no grupo de publicadores)
+const fn=$("fnovo");
+const tipoNovo=()=>fn.elements.tipo.value;
+function ajustarForm(){
+  const aniv=tipoNovo()==="aniversario",agendar=fn.elements.quando.value==="agendar";
+  $("nAviso").hidden=aniv;$("nAniv").hidden=!aniv;$("nPublicarL").hidden=!agendar;
+  $("dnovoT").textContent=aniv?"Novo aviso de aniversário":"Novo aviso";
+  $("nEnviar").textContent=aniv||agendar?"Agendar":"Publicar";
+  $("nNota").textContent=aniv
+    ?"O aviso aparece no quadro no dia do aniversário, e todos recebem a mensagem pelo Teams e por e-mail nesse dia."
+    :agendar?"O aviso aparece na data escolhida, e todos são avisados pelo Teams e por e-mail nesse momento."
+    :"Assim que você publicar, todos veem o aviso no portal e recebem a notificação pelo Teams e por e-mail.";
+}
+fn.addEventListener("change",e=>{if(e.target.name==="tipo"||e.target.name==="quando")ajustarForm()});
+const paraCampo=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+$("novoAviso").addEventListener("click",()=>{
+  fn.reset();
+  $("nCats").innerHTML=[...new Set(AVISOS.filter(a=>a.tipo==="aviso"&&a.categoria).map(a=>a.categoria))].map(c=>`<option value="${esc(c)}">`).join("");
+  const amanha=new Date();amanha.setDate(amanha.getDate()+1);amanha.setHours(8,0,0,0);
+  fn.elements.publicar.value=paraCampo(amanha);
+  ajustarForm();$("dnovo").showModal();fn.elements.titulo.focus();
+});
+$("nCancelar").addEventListener("click",()=>$("dnovo").close());
+function erroCampo(campo,texto){aviso(texto);campo.focus()}
+let publicando=false;
+fn.addEventListener("submit",async e=>{
+  e.preventDefault();if(publicando)return;
+  const f=fn.elements,aniv=tipoNovo()==="aniversario";
+  let novo;
+  if(aniv){
+    const n=f.nome.value.trim(),setor=f.setor.value.trim();
+    if(!n)return erroCampo(f.nome,"Informe o nome do aniversariante.");
+    if(!f.dia.value)return erroCampo(f.dia,"Informe o dia do aniversário.");
+    const primeiro=n.split(" ")[0];
+    novo={tipo:"aniversario",titulo:`Feliz aniversário, ${primeiro}!`,texto:f.msg.value.trim()||`Hoje é aniversário de ${n}${setor?` (${setor})`:""}. Deixe seus parabéns! 🎉`,
+      categoria:"Aniversário",fixado:false,publicar:dt(f.dia.value).toISOString(),expira:"",nome:n,setor,anual:f.anual.checked};
+  }else{
+    const t=f.titulo.value.trim(),x=f.texto.value.trim(),agendar=f.quando.value==="agendar";
+    if(!t)return erroCampo(f.titulo,"Escreva o título do aviso.");
+    if(!x)return erroCampo(f.texto,"Escreva o texto do aviso.");
+    let quando=new Date();
+    if(agendar){quando=new Date(f.publicar.value);if(isNaN(quando)||quando<=new Date())return erroCampo(f.publicar,"Escolha uma data e hora no futuro para publicar.")}
+    let expira="";
+    if(f.expira.value){const ex=dt(f.expira.value);if(meiaNoite(ex)<meiaNoite(quando))return erroCampo(f.expira,"A data de saída precisa ser depois da publicação.");expira=ex.toISOString()}
+    novo={tipo:"aviso",titulo:t,texto:x,categoria:f.categoria.value.trim()||"Geral",fixado:f.fixado.checked,publicar:quando.toISOString(),expira,nome:"",setor:"",anual:false};
+  }
+  publicando=true;$("nEnviar").disabled=true;
+  try{
+    if(modoAvisos==="exemplo"){
+      novo={...novo,id:"local-"+Date.now(),autor:nome};
+      const loc=exemploLocal();loc.novos.push(novo);gravar(EXEMPLO_AVISOS,loc);
+    }else{
+      const campos={Title:novo.titulo,Texto:novo.texto,Categoria:novo.categoria,Tipo:aniv?"Aniversario":"Aviso",Fixado:novo.fixado,PublicarEm:novo.publicar,Aniversariante:novo.nome,Setor:novo.setor,RepetirAnual:novo.anual};
+      if(novo.expira)campos.ExpiraEm=novo.expira;
+      const r=await graph(listaSP(SHAREPOINT.avisos)+"/items",{method:"POST",body:JSON.stringify({fields:campos})});
+      novo={...novo,id:String(r.id),autor:nome};
+    }
+    AVISOS.push(novo);
+    // quem publica já fica como ciente do próprio aviso
+    if(!aniv&&estado(novo)==="publicado")darCiencia(novo).catch(()=>{});
+    $("dnovo").close();
+    const st=estado(novo);cat=st==="agendado"?"Agendados":"Todos";avisos();
+    aviso(st==="agendado"?`Aviso agendado para ${aniv?fmtData(proximaData(novo)):fmtHora(data(novo.publicar))}.`:"Aviso publicado.");
+  }catch(err){falha(err,"Não foi possível publicar o aviso. Tente de novo.")}
+  finally{publicando=false;$("nEnviar").disabled=false}
+});
 
 // ---------- Atalhos (cada pessoa ajusta os seus pelo lápis) ----------
 // Começa com os ATALHOS da empresa; a pessoa pode editar, remover, reordenar e adicionar.
@@ -812,10 +1096,10 @@ const plural=(n,um,varios)=>n+" "+(n===1?um:varios);
 const vazioDe=id=>{const v=$(id).querySelector(".vazio");return v?esc(v.textContent):""};
 const RESUMOS={
   avisos(){
-    if(!AVISOS.length)return vazioDe("news")||"Carregando…";
-    const hoje=new Date();hoje.setHours(0,0,0,0);
-    const novos=AVISOS.filter(a=>(hoje-dt(a.data))/864e5<=7).length;
-    return plural(AVISOS.length,"aviso","avisos")+(novos?` · <b>${plural(novos,"novo","novos")}</b>`:"");
+    if(modoAvisos==="carregando"||modoAvisos==="erro")return vazioDe("news")||"Carregando…";
+    const vis=visiveis(),aniv=vis.filter(a=>a.tipo==="aniversario").length,pend=pendentes().length;
+    if(!vis.length)return "Nenhum aviso no momento";
+    return plural(vis.length,"aviso","avisos")+(pend?` · <b>${plural(pend,"para confirmar","para confirmar")}</b>`:"")+(aniv?" · 🎂 aniversário hoje":"");
   },
   todo(){
     if(!TAREFAS.length)return vazioDe("todo")||"Nenhuma tarefa pendente.";
@@ -874,8 +1158,8 @@ setInterval(atualizarResumos,30000);
 
 saudar();setInterval(saudar,30000);
 painel=normalizar(ler("portal-painel:local",null));montarPainel();
-atalhos();carregarAvisos();
-usuario().then(()=>{carregarPainel();carregarAtalhos();meuDia()});
+atalhos();
+usuario().then(()=>{carregarPainel();carregarAtalhos();meuDia();carregarAvisos()});
 }
 </script>
 </body>
