@@ -133,6 +133,8 @@ body.edit .card.over{outline:3px solid var(--acc)}
 @container (max-width:440px){.top{gap:8px}.me i{display:none}.me{padding:4px}}
 /* Celular bem estreito: com o bloco aberto, o título da agenda vira só "Agenda" para caber o link */
 @container (max-width:350px){.card:not(.fechado) .dehoje{display:none}}
+/* Tablet em pé: com 2 colunas estreitas, o título da agenda também vira só "Agenda" */
+@container (min-width:641px) and (max-width:800px){.card:not(.sz-l,.sz-g,.sz-t) .dehoje{display:none}}
 </style>
 <div class="main" id="main">
   <div class="top">
@@ -184,8 +186,9 @@ ul{list-style:none;margin:0;padding:0}
   .card:not(.fechado)>:not(.ch){animation:entra .25s ease}
   body.edit .abre{display:none}
   .ch h2{font-size:18px}.ch a{padding:6px 4px}.card:not(.fechado) .abre{margin-left:-4px}
-  .card .cal b,.card .ml b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.3}
 }
+/* Tablet e celular (painel em 2 colunas ou menos): títulos de reuniões e e-mails em até 2 linhas */
+@container (max-width:1060px){.card .cal b,.card .ml b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.3}}
 </style>
 <main class="grid">
 
