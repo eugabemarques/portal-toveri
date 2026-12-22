@@ -1,6 +1,6 @@
 # Portal TOVERI
 
-Página inicial que reúne os sistemas internos da TOVERI (Gestão de Pessoas, Almoxarifado e Propostas) em um só lugar, com login pela conta Microsoft.
+Página inicial que reúne os sistemas internos da TOVERI (Gestão de Pessoas, Almoxarifado e Comercial) em um só lugar, com login pela conta Microsoft.
 
 ## Arquivos
 - `index.html`: o portal completo (menu lateral, painel inicial e toda a lógica)
