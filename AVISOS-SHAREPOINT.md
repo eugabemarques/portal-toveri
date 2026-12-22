@@ -70,7 +70,7 @@ No `index.html`, preencha a constante `SHAREPOINT`:
 
 ```js
 const SHAREPOINT={
-  site:"toveri.sharepoint.com:/sites/NOME-DO-SITE",   // endereço do site do item 2
+  site:"toveri77.sharepoint.com:/sites/NOME-DO-SITE",   // endereço do site do item 2
   avisos:"AvisosPortal",
   ciencias:"CienciasPortal",
   publicadores:"00000000-0000-0000-0000-000000000000" // ID do grupo do item 1
