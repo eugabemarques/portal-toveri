@@ -411,8 +411,11 @@ form.addf.open{display:flex}
 {
 // ===================== CONFIGURAÇÃO =====================
 // Sistemas do menu lateral: quando um link ficar pronto, preencha "url" e mude status para "on".
+// Link de fora (https://…) abre em outra aba; página do próprio portal (ex.: quadros.html) abre na mesma aba.
+// A lista SISTEMAS do quadros.html repete esta: manter as duas iguais.
 const SISTEMAS=[
   {id:"pessoas",nome:"Gestão de Pessoas",url:"https://toveri-gestao-pessoas.azurewebsites.net/",status:"on",icone:"pessoas"},
+  {id:"quadros",nome:"Quadros",url:"quadros.html",status:"dev",icone:"quadro"},
   {id:"almox",nome:"Almoxarifado",url:"",status:"dev",icone:"caixa"},
   {id:"propostas",nome:"Comercial",url:"",status:"dev",icone:"doc"}
 ];
@@ -460,7 +463,7 @@ function menu(abrir){
 }
 $("nav").innerHTML=SISTEMAS.map(s=>{
   const conteudo=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONES[s.icone]||ICONES.doc}</svg><i class="dot ${s.status}"></i><span class="lbl">${esc(s.nome)}<small>${ROT[s.status]}</small></span>`;
-  return s.url?`<a class="nav" href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.nome)}">${conteudo}</a>`:`<button class="nav" data-off="${esc(s.nome)}" title="${esc(s.nome)} · em breve">${conteudo}</button>`;
+  return s.url?`<a class="nav" href="${esc(s.url)}" ${/^https?:/i.test(s.url)?'target="_blank" rel="noopener"':""} title="${esc(s.nome)}">${conteudo}</a>`:`<button class="nav" data-off="${esc(s.nome)}" title="${esc(s.nome)} · em breve">${conteudo}</button>`;
 }).join("");
 $("nav").addEventListener("click",e=>{const b=e.target.closest("[data-off]");if(b)aviso(b.dataset.off+" ainda não foi publicado. Em breve!")});
 $("tog").addEventListener("click",()=>menu(!document.body.classList.contains("exp")));

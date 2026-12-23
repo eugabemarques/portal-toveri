@@ -255,12 +255,12 @@ summary{cursor:pointer;font:700 16px "Red Hat Display",sans-serif;min-height:44p
 <script>
 {
 // ===================== CONFIGURAÇÃO =====================
-// Menu lateral: início do portal, esta página e, depois, os mesmos sistemas da lista SISTEMAS do index.html
-// (manter as duas listas iguais: nome, url, status e ícone).
+// Menu lateral: início do portal e, depois, os mesmos sistemas da lista SISTEMAS do index.html,
+// na mesma ordem (manter as duas listas iguais: nome, url, status e ícone). "ativo" marca esta página.
 const SISTEMAS=[
   {nome:"Início do portal",url:"index.html",icone:"casa"},
-  {nome:"Quadros",ativo:true,icone:"quadro"},
   {nome:"Gestão de Pessoas",url:"https://toveri-gestao-pessoas.azurewebsites.net/",status:"on",icone:"pessoas"},
+  {nome:"Quadros",ativo:true,status:"dev",icone:"quadro"},
   {nome:"Almoxarifado",url:"",status:"dev",icone:"caixa"},
   {nome:"Comercial",url:"",status:"dev",icone:"doc"}
 ];

@@ -1,6 +1,6 @@
 # Portal TOVERI
 
-Página inicial que reúne os sistemas internos da TOVERI (Gestão de Pessoas, Almoxarifado e Comercial) em um só lugar, com login pela conta Microsoft.
+Página inicial que reúne os sistemas internos da TOVERI (Gestão de Pessoas, Quadros, Almoxarifado e Comercial) em um só lugar, com login pela conta Microsoft.
 
 ## Arquivos
 - `index.html`: o portal completo (menu lateral, painel inicial e toda a lógica)
@@ -27,7 +27,7 @@ Todos esses arquivos e as pastas `icones` e `imagens` precisam ficar juntos na m
 - **Personalizar**: cada pessoa reorganiza, oculta e redimensiona os blocos só para a própria conta
 
 ## TOVERI Quadros (protótipo)
-Página `quadros.html`, no mesmo visual do portal. Ainda não tem link no menu do portal.
+Página `quadros.html`, no mesmo visual do portal. Abre pelo item **Quadros** do menu lateral do portal, na mesma aba, e tem o mesmo menu para voltar ao início ou ir aos outros sistemas.
 - **Quadros por setor** (Administrativo, Ambiental, HSE, QC e Manutenção), entre setores ou pessoais, com modelos prontos
 - **Listas e cartões** que se arrastam, com prazo, responsáveis, etiquetas, checklists, comentários, anexos por link e histórico
 - **Coluna Urgentes**: reúne os cartões com a etiqueta "Urgente" e os atrasados
@@ -38,7 +38,7 @@ Página `quadros.html`, no mesmo visual do portal. Ainda não tem link no menu d
 **Próxima etapa:** login Microsoft, quadros de setor em listas do SharePoint com permissão por grupo e quadros pessoais no OneDrive de cada pessoa. No código, a leitura e a gravação estão concentradas no objeto `banco`.
 
 ## Como atualizar
-- **Sistemas:** no `index.html`, na lista `SISTEMAS`, preencha o `url` e mude o `status` para `"on"` quando o sistema for publicado.
+- **Sistemas:** no `index.html`, na lista `SISTEMAS`, preencha o `url` e mude o `status` para `"on"` quando o sistema for publicado. Endereços `https://…` abrem em outra aba; páginas do próprio portal, como `quadros.html`, na mesma aba. A lista `SISTEMAS` do `quadros.html` repete a do `index.html`: altere as duas.
 - **Atalhos padrão da empresa:** lista `ATALHOS` no `index.html`. O campo `i` é o arquivo do logo, na pasta `icones`.
 - **Layout padrão do painel:** constante `PADRAO` no `index.html`.
 - **Avisos:** depois de configurar o SharePoint ([AVISOS-SHAREPOINT.md](AVISOS-SHAREPOINT.md)), pelo botão **+ Novo aviso** no próprio portal. Antes disso, pelo arquivo `avisos.json` (campos `data`, `categoria`, `titulo`, `texto` e, opcional, `fixado`).
