@@ -5,11 +5,12 @@ Página inicial que reúne os sistemas internos da TOVERI (Gestão de Pessoas, A
 ## Arquivos
 - `index.html`: o portal completo (menu lateral, painel inicial e toda a lógica)
 - `avisos.json`: avisos usados enquanto o SharePoint não estiver configurado (e como exemplo fora do Azure)
+- `quadros.html`: TOVERI Quadros, os quadros de tarefas da equipe (protótipo)
 - `AVISOS-SHAREPOINT.md`: passo a passo para configurar os avisos no SharePoint e as notificações no Power Automate
 - `icones/`: logo da TOVERI (`toveri.svg`) e logos oficiais do Microsoft 365 usados nos atalhos
 - `imagens/`: fundo do tema claro
 
-Os dois arquivos e as pastas `icones` e `imagens` precisam ficar juntos na mesma pasta.
+Todos esses arquivos e as pastas `icones` e `imagens` precisam ficar juntos na mesma pasta.
 
 ## O que o portal tem
 - **Menu lateral expansível** com os sistemas e o status de cada um (no ar / em desenvolvimento)
@@ -25,6 +26,17 @@ Os dois arquivos e as pastas `icones` e `imagens` precisam ficar juntos na mesma
 - **Atalhos**: editáveis pelo lápis (adicionar, editar, remover e reordenar) e salvos na conta de cada pessoa
 - **Personalizar**: cada pessoa reorganiza, oculta e redimensiona os blocos só para a própria conta
 
+## TOVERI Quadros (protótipo)
+Página `quadros.html`, no mesmo visual do portal. Ainda não tem link no menu do portal.
+- **Quadros por setor** (Administrativo, Ambiental, HSE, QC e Manutenção), entre setores ou pessoais, com modelos prontos
+- **Listas e cartões** que se arrastam, com prazo, responsáveis, etiquetas, checklists, comentários, anexos por link e histórico
+- **Coluna Urgentes**: reúne os cartões com a etiqueta "Urgente" e os atrasados
+- **Calendário, tabela, busca, filtros e automações**
+
+**Situação atual:** os dados são de exemplo e ficam salvos só no navegador de cada pessoa. A privacidade dos quadros é uma demonstração, sem bloqueio real. Não cadastrar informações reais.
+
+**Próxima etapa:** login Microsoft, quadros de setor em listas do SharePoint com permissão por grupo e quadros pessoais no OneDrive de cada pessoa. No código, a leitura e a gravação estão concentradas no objeto `banco`.
+
 ## Como atualizar
 - **Sistemas:** no `index.html`, na lista `SISTEMAS`, preencha o `url` e mude o `status` para `"on"` quando o sistema for publicado.
 - **Atalhos padrão da empresa:** lista `ATALHOS` no `index.html`. O campo `i` é o arquivo do logo, na pasta `icones`.
@@ -32,7 +44,7 @@ Os dois arquivos e as pastas `icones` e `imagens` precisam ficar juntos na mesma
 - **Avisos:** depois de configurar o SharePoint ([AVISOS-SHAREPOINT.md](AVISOS-SHAREPOINT.md)), pelo botão **+ Novo aviso** no próprio portal. Antes disso, pelo arquivo `avisos.json` (campos `data`, `categoria`, `titulo`, `texto` e, opcional, `fixado`).
 
 ## Hospedagem (Azure App Service)
-1. Publicar `index.html`, `avisos.json` e as pastas `icones` e `imagens` no App Service.
+1. Publicar `index.html`, `quadros.html`, `avisos.json` e as pastas `icones` e `imagens` no App Service.
 2. Em **Autenticação**, adicionar o provedor **Microsoft** e exigir login.
 3. Ativar o **armazenamento de token** e incluir as permissões do Microsoft Graph nos parâmetros de login.
 4. No registro do app, adicionar as permissões (delegadas) do Microsoft Graph:

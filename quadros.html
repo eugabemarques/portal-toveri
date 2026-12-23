@@ -255,12 +255,16 @@ summary{cursor:pointer;font:700 16px "Red Hat Display",sans-serif;min-height:44p
 <script>
 {
 // ===================== CONFIGURAÇÃO =====================
-// Mesma lista do index.html do portal.
+// Menu lateral: início do portal, esta página e, depois, os mesmos sistemas da lista SISTEMAS do index.html
+// (manter as duas listas iguais: nome, url, status e ícone).
 const SISTEMAS=[
   {nome:"Início do portal",url:"index.html",icone:"casa"},
   {nome:"Quadros",ativo:true,icone:"quadro"},
-  {nome:"Gestão de Pessoas",url:"https://toveri-gestao-pessoas.azurewebsites.net/",icone:"pessoas"}
+  {nome:"Gestão de Pessoas",url:"https://toveri-gestao-pessoas.azurewebsites.net/",status:"on",icone:"pessoas"},
+  {nome:"Almoxarifado",url:"",status:"dev",icone:"quadro"},
+  {nome:"Comercial",url:"",status:"dev",icone:"doc"}
 ];
+const ROT={on:"No ar",dev:"Em desenvolvimento"};
 const CHAVE="toveri-quadros-prototipo-1";
 // ÚNICO ponto que lê e grava dados. Na versão final, trocar por listas do SharePoint (Microsoft Graph), como nos avisos.
 const banco={
@@ -285,6 +289,7 @@ const IC={
   casa:'<path d="M4 11 12 4l8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
   quadro:'<rect x="3" y="3" width="18" height="18" rx="3"/><rect x="7" y="7" width="3.5" height="9" rx="1"/><rect x="13.5" y="7" width="3.5" height="5" rx="1"/>',
   pessoas:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.7.2 4.5 1.9 5 4.8"/>',
+  doc:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>',
   exc:'<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M12 6.800v6.200M12 17v.1" stroke="var(--exc)" stroke-width="2.800"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',volta:'<path d="m14 6-6 6 6 6"/>',vai:'<path d="m10 6 6 6-6 6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',
   pts:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
   desf:'<path d="M8 5 4 9l4 4"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
@@ -686,7 +691,13 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&hoje!==di
 // ---------- Menu lateral (igual ao do portal) ----------
 const mob=()=>matchMedia("(max-width:760px)").matches;
 function menu(x){document.body.classList.toggle("exp",x);$("tog").setAttribute("aria-expanded",x);$("tog").setAttribute("aria-label",x?"Recolher menu":"Expandir menu")}
-$("nav").innerHTML=SISTEMAS.map(s=>`<a class="nav ${s.ativo?"act":""}" href="${s.ativo?"#":esc(s.url)}" ${/^https/.test(s.url||"")?'target="_blank" rel="noopener"':""} title="${esc(s.nome)}">${ic(s.icone)}<span class="lbl">${esc(s.nome)}</span></a>`).join("");
+// Igual ao portal: bolinha e rótulo de status; sistema ainda sem endereço avisa "em breve" em vez de abrir.
+$("nav").innerHTML=SISTEMAS.map(s=>{
+  const c=`${ic(s.icone)}${s.status?`<i class="dot ${s.status}"></i>`:""}<span class="lbl">${esc(s.nome)}${s.status?`<small>${ROT[s.status]}</small>`:""}</span>`;
+  if(s.ativo)return`<a class="nav act" href="#" aria-current="page" title="${esc(s.nome)}">${c}</a>`;
+  return s.url?`<a class="nav" href="${esc(s.url)}" ${/^https/.test(s.url)?'target="_blank" rel="noopener"':""} title="${esc(s.nome)}">${c}</a>`:`<button class="nav" data-off="${esc(s.nome)}" title="${esc(s.nome)} · em breve">${c}</button>`;
+}).join("");
+$("nav").addEventListener("click",e=>{const b=e.target.closest("[data-off]");if(b)toast(b.dataset.off+" ainda não foi publicado. Em breve!")});
 $("tog").addEventListener("click",()=>menu(!document.body.classList.contains("exp")));
 $("scrim").addEventListener("click",()=>menu(false));$("fecha").addEventListener("click",()=>menu(false));
 desenha();
