@@ -11,6 +11,26 @@ Enquanto o SharePoint não estiver configurado, o portal continua lendo o arquiv
 
 ---
 
+## Jeito automático: script `infra/configurar-avisos.ps1`
+
+Os itens 1 a 4 abaixo podem ser feitos por um script, sem entrar no SharePoint. Ele cria o grupo, o site **Portal TOVERI** (`/sites/PortalTOVERI`), as duas listas com as colunas, o índice e as permissões, e preenche o `index.html`. Pode ser rodado mais de uma vez: o que já existe é reaproveitado.
+
+**Antes, uma vez só:**
+1. Um administrador aprova o aplicativo **Portal TOVERI - Configuração** (ID `d2663390-247c-48ad-b47d-c2a2c0be0dfb`, permissão delegada `AllSites.FullControl` do SharePoint): entra.microsoft.com → Aplicativos → Registros de aplicativo → o aplicativo → Permissões de APIs → **Conceder consentimento do administrador**. A permissão vale só enquanto a pessoa está logada e não dá acesso a nada que ela já não tenha.
+2. Azure CLI logado na TOVERI: `az login --tenant 874641cf-fce4-4923-b71f-a1d725541626`.
+
+**Rodar** (no Windows PowerShell, na pasta `infra`):
+```powershell
+.\configurar-avisos.ps1 -WhatIf     # só mostra o que faria
+.\configurar-avisos.ps1 -Publicadores pessoa@toveri.com.br -LeitoresCiencias rh@toveri.com.br
+```
+- `-Publicadores`: quem pode publicar avisos (quem roda o script entra sempre).
+- `-LeitoresCiencias`: quem do RH vê as ciências de todo mundo.
+
+O script pede um login por código no navegador. Depois de rodar, siga do item 5 em diante. Terminada a configuração, o aplicativo de configuração pode ser excluído.
+
+---
+
 ## 1. Grupo de publicadores
 
 1. No **Microsoft 365 admin center** (ou no **Microsoft Entra**), crie um grupo de segurança ou do Microsoft 365, por exemplo **Portal - Publicadores**.

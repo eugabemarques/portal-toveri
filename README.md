@@ -7,6 +7,7 @@ Página inicial que reúne os sistemas internos da TOVERI (Gestão de Pessoas, G
 - `avisos.json`: avisos usados enquanto o SharePoint não estiver configurado (e como exemplo fora do Azure)
 - `tarefas.html`: Gestão de Tarefas, os quadros de tarefas das equipes (protótipo)
 - `AVISOS-SHAREPOINT.md`: passo a passo para configurar os avisos no SharePoint e as notificações no Power Automate
+- `infra/configurar-avisos.ps1`: script que faz a configuração dos avisos no SharePoint (grupo, site, listas e permissões)
 - `icones/`: logo da TOVERI (`toveri.svg`) e logos oficiais do Microsoft 365 usados nos atalhos
 - `imagens/`: fundo do tema claro
 
