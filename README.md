@@ -1,11 +1,11 @@
 # Portal TOVERI
 
-Página inicial que reúne os sistemas internos da TOVERI (Gestão de Pessoas, Quadros, Almoxarifado e Comercial) em um só lugar, com login pela conta Microsoft.
+Página inicial que reúne os sistemas internos da TOVERI (Gestão de Pessoas, Gestão de Tarefas, Almoxarifado e Comercial) em um só lugar, com login pela conta Microsoft.
 
 ## Arquivos
 - `index.html`: o portal completo (menu lateral, painel inicial e toda a lógica)
 - `avisos.json`: avisos usados enquanto o SharePoint não estiver configurado (e como exemplo fora do Azure)
-- `quadros.html`: TOVERI Quadros, os quadros de tarefas da equipe (protótipo)
+- `tarefas.html`: Gestão de Tarefas, os quadros de tarefas das equipes (protótipo)
 - `AVISOS-SHAREPOINT.md`: passo a passo para configurar os avisos no SharePoint e as notificações no Power Automate
 - `icones/`: logo da TOVERI (`toveri.svg`) e logos oficiais do Microsoft 365 usados nos atalhos
 - `imagens/`: fundo do tema claro
@@ -26,25 +26,25 @@ Todos esses arquivos e as pastas `icones` e `imagens` precisam ficar juntos na m
 - **Atalhos**: editáveis pelo lápis (adicionar, editar, remover e reordenar) e salvos na conta de cada pessoa
 - **Personalizar**: cada pessoa reorganiza, oculta e redimensiona os blocos só para a própria conta
 
-## TOVERI Quadros (protótipo)
-Página `quadros.html`, no mesmo visual do portal. Abre pelo item **Quadros** do menu lateral do portal, na mesma aba, e tem o mesmo menu para voltar ao início ou ir aos outros sistemas.
-- **Quadros por setor** (Administrativo, Ambiental, HSE, QC e Manutenção), entre setores ou pessoais, com modelos prontos
+## Gestão de Tarefas (protótipo)
+Página `tarefas.html`, no mesmo visual do portal, onde as equipes organizam as tarefas em quadros, listas e cartões. Abre pelo item **Gestão de Tarefas** do menu lateral do portal, na mesma aba, e tem o mesmo menu para voltar ao início ou ir aos outros sistemas.
+- **Quadros** de um setor, entre setores ou pessoais, com modelos prontos (Básico, Admissão de colaborador, Preparação de embarque, Planejamento da semana)
 - **Listas e cartões** que se arrastam, com prazo, responsáveis, etiquetas, checklists, comentários, anexos por link e histórico
 - **Coluna Urgentes**: reúne os cartões com a etiqueta "Urgente" e os atrasados
 - **Calendário, tabela, busca, filtros e automações**
 
-**Situação atual:** os dados são de exemplo e ficam salvos só no navegador de cada pessoa. A privacidade dos quadros é uma demonstração, sem bloqueio real. Não cadastrar informações reais.
+**Situação atual:** começa com um único quadro, **Como usar**, em que cada cartão explica uma função. Os dados são de exemplo e ficam salvos só no navegador de cada pessoa. A privacidade dos quadros é uma demonstração, sem bloqueio real. Não cadastrar informações reais.
 
 **Próxima etapa:** login Microsoft, quadros de setor em listas do SharePoint com permissão por grupo e quadros pessoais no OneDrive de cada pessoa. No código, a leitura e a gravação estão concentradas no objeto `banco`.
 
 ## Como atualizar
-- **Sistemas:** no `index.html`, na lista `SISTEMAS`, preencha o `url` e mude o `status` para `"on"` quando o sistema for publicado. Endereços `https://…` abrem em outra aba; páginas do próprio portal, como `quadros.html`, na mesma aba. A lista `SISTEMAS` do `quadros.html` repete a do `index.html`: altere as duas.
+- **Sistemas:** no `index.html`, na lista `SISTEMAS`, preencha o `url` e mude o `status` para `"on"` quando o sistema for publicado. Endereços `https://…` abrem em outra aba; páginas do próprio portal, como `tarefas.html`, na mesma aba. A lista `SISTEMAS` do `tarefas.html` repete a do `index.html`: altere as duas.
 - **Atalhos padrão da empresa:** lista `ATALHOS` no `index.html`. O campo `i` é o arquivo do logo, na pasta `icones`.
 - **Layout padrão do painel:** constante `PADRAO` no `index.html`.
 - **Avisos:** depois de configurar o SharePoint ([AVISOS-SHAREPOINT.md](AVISOS-SHAREPOINT.md)), pelo botão **+ Novo aviso** no próprio portal. Antes disso, pelo arquivo `avisos.json` (campos `data`, `categoria`, `titulo`, `texto` e, opcional, `fixado`).
 
 ## Hospedagem (Azure App Service)
-1. Publicar `index.html`, `quadros.html`, `avisos.json` e as pastas `icones` e `imagens` no App Service.
+1. Publicar `index.html`, `tarefas.html`, `avisos.json` e as pastas `icones` e `imagens` no App Service.
 2. Em **Autenticação**, adicionar o provedor **Microsoft** e exigir login.
 3. Ativar o **armazenamento de token** e incluir as permissões do Microsoft Graph nos parâmetros de login.
 4. No registro do app, adicionar as permissões (delegadas) do Microsoft Graph:

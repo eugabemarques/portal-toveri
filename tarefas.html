@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TOVERI Quadros</title>
-<meta name="claude:search" content="Quadros de tarefas da equipe no estilo kanban, parecido com o Trello. Listas e cartões que se arrastam, com prazos, responsáveis, etiquetas, checklists, comentários, anexos, automações, calendário e tabela. Visual de vidro translúcido, com temas claro e escuro.">
+<title>TOVERI Gestão de Tarefas</title>
+<meta name="claude:search" content="Gestão de Tarefas da TOVERI: quadros de tarefas da equipe no estilo kanban, parecido com o Trello. Listas e cartões que se arrastam, com prazos, responsáveis, etiquetas, checklists, comentários, anexos, automações, calendário e tabela. Visual de vidro translúcido, com temas claro e escuro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <script>
@@ -220,6 +220,8 @@ dialog::backdrop{background:rgba(5,10,30,.5);backdrop-filter:blur(6px);-webkit-b
 .sc{margin-bottom:26px}.sc>h3,.sc>.ch3{display:flex;align-items:center;gap:10px;font-size:16px;margin:0 0 10px;min-height:28px}.ch3 h3{flex:1;font-size:16px}
 .sc svg{width:19px;height:19px;opacity:.75;flex:none}.men h3{font-size:16px;margin:22px 0 10px}
 textarea.f{min-height:84px;resize:vertical;display:block;border-radius:14px}
+/* A descrição cresce com o texto (até 60% da tela), para ler sem rolar dentro da caixa */
+#cd{field-sizing:content;max-height:60vh}
 .pg{height:6px;border-radius:9px;background:var(--vago);overflow:hidden;margin-bottom:8px}.pg i{display:block;height:100%;border-radius:9px;background:var(--acc)}.pg.t i{background:#2fa568}
 .it{display:flex;align-items:center;border-radius:12px;padding-left:8px;margin-left:-8px}.it:hover{background:var(--item)}.it label{display:flex;gap:12px;align-items:center;flex:1;cursor:pointer;min-height:44px}
 .it input[type=checkbox],.ck input{appearance:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--suave);flex:none;margin:0;cursor:pointer;display:grid;place-items:center}
@@ -260,12 +262,12 @@ summary{cursor:pointer;font:700 16px "Red Hat Display",sans-serif;min-height:44p
 const SISTEMAS=[
   {nome:"Início do portal",url:"index.html",icone:"casa"},
   {nome:"Gestão de Pessoas",url:"https://toveri-gestao-pessoas.azurewebsites.net/",status:"on",icone:"pessoas"},
-  {nome:"Quadros",ativo:true,status:"dev",icone:"quadro"},
+  {nome:"Gestão de Tarefas",ativo:true,status:"dev",icone:"quadro"},
   {nome:"Almoxarifado",url:"",status:"dev",icone:"caixa"},
   {nome:"Comercial",url:"",status:"dev",icone:"doc"}
 ];
 const ROT={on:"No ar",dev:"Em desenvolvimento"};
-const CHAVE="toveri-quadros-prototipo-1";
+const CHAVE="toveri-tarefas-prototipo-2"; // chave nova: quem tinha os quadros de exemplo antigos recebe o quadro-guia
 // ÚNICO ponto que lê e grava dados. Na versão final, trocar por listas do SharePoint (Microsoft Graph), como nos avisos.
 const banco={
   carregar(){try{return JSON.parse(localStorage.getItem(CHAVE))}catch(e){return null}},
@@ -315,54 +317,53 @@ const norm=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerC
 const cor=c=>CORES[c]||CORES.cinza;
 
 // ---------- Dados de exemplo ----------
+// Um único quadro, que ensina a usar a ferramenta. As pessoas são fictícias, para testar responsáveis e acesso.
 function exemplo(){
-  const pessoas=[{id:EU,n:"Você",c:"azul"},{id:"ana",n:"Ana Prado",c:"rosa"},{id:"bru",n:"Bruno Lima",c:"ciano"},{id:"car",n:"Carla Reis",c:"laranja"},{id:"die",n:"Diego Melo",c:"roxo"}];
+  const pessoas=[{id:EU,n:"Você",c:"azul",s:"adm"},{id:"ana",n:"Ana Prado",c:"rosa",s:"amb"},{id:"bru",n:"Bruno Lima",c:"ciano",s:"man"},{id:"car",n:"Carla Reis",c:"laranja",s:"hse"},{id:"die",n:"Diego Melo",c:"roxo",s:"qc"}];
   const L=(...n)=>n.map(x=>({id:id(),nome:x}));
   const E=(...a)=>a.map(([nome,c])=>({id:id(),nome,cor:c}));
-  const C=(l,t,o={})=>({id:id(),l,t,d:"",etq:[],mem:[],ini:"",fim:"",ok:false,chk:[],com:[],anx:[],capa:"",hist:[{p:o.p||EU,t:"criou o cartão",q:Date.now()-864e5*3}],...o});
+  const C=(l,t,o={})=>({id:id(),l,t,d:"",etq:[],mem:[],ini:"",fim:"",ok:false,chk:[],com:[],anx:[],capa:"",hist:[{p:EU,t:"criou o cartão",q:Date.now()-864e5}],...o});
   const K=(t,...i)=>({id:id(),t,itens:i.map(x=>({id:id(),t:x.replace(/^\*/,""),ok:x[0]==="*"}))});
-  const l1=L("A fazer","Em andamento","Aguardando retorno","Concluído"),e1=E(["Urgente","vermelho"],["Documentos","azul"],["Compras","laranja"],["Financeiro","verde"],["SMS / HSE","ciano"]);
-  const q1={id:id(),nome:"Demandas do administrativo",cor:"azul",fav:true,membros:pessoas.map(p=>p.id),etq:e1,listas:l1,regras:[{id:id(),g:"lista",gv:l1[3].id,a:"ok",av:""},{id:id(),g:"chk",gv:"",a:"mover",av:l1[3].id}],cards:[
-    C(l1[0].id,"Renovar contrato do fornecedor de EPI",{etq:[e1[2].id,e1[0].id],mem:[EU,"car"],fim:dia(1),d:"Pedir três cotações antes de renovar.",chk:[K("Cotações","*Fornecedor A","Fornecedor B","Fornecedor C")]}),
-    C(l1[0].id,"Atualizar lista de ramais e contatos",{mem:["die"],fim:dia(9)}),
-    C(l1[0].id,"Organizar pastas de contratos no SharePoint",{etq:[e1[1].id],mem:["ana"],capa:"ciano"}),
-    C(l1[1].id,"Conferir ASOs a vencer em janeiro",{etq:[e1[4].id,e1[1].id],mem:[EU,"bru"],fim:dia(3),chk:[K("Conferência","*Exportar a lista do Gestão de Pessoas","*Separar por setor","Avisar os colaboradores","Agendar os exames")],com:[{id:id(),p:"bru",t:"Já separei o pessoal da manutenção.",q:Date.now()-72e5}]}),
-    C(l1[1].id,"Fechar relatório de despesas do mês",{etq:[e1[3].id],mem:["car"],fim:dia(-1)}),
-    C(l1[2].id,"Aprovação das passagens da equipe ambiental",{etq:[e1[2].id],mem:["ana",EU],fim:dia(0),com:[{id:id(),p:"ana",t:"Mandei para a diretoria, aguardando o ok.",q:Date.now()-36e5}]}),
-    C(l1[3].id,"Enviar crachás novos",{mem:["die"],ok:true,fim:dia(-4)})]};
-  const l2=L(...MODELOS.admissao.l),e2=E(["Ambiental","verde"],["Manutenção Offshore","azul"],["Administrativo","rosa"]);
-  const doc=()=>K("Documentos obrigatórios","*RG e CPF","*Comprovante de residência","ASO admissional","Carteira de vacinação","Certificados de cursos");
-  const q2={id:id(),nome:"Admissões",cor:"rosa",fav:true,membros:[EU,"ana","car"],etq:e2,listas:l2,regras:[{id:id(),g:"chk",gv:"",a:"mover",av:l2[2].id}],cards:[
-    C(l2[0].id,"Colaborador exemplo 1",{etq:[e2[0].id],mem:[EU],fim:dia(6)}),
-    C(l2[1].id,"Colaborador exemplo 2",{etq:[e2[1].id],mem:["ana"],fim:dia(2),chk:[doc()]})]};
-  const l3=L(...MODELOS.embarque.l),e3=E(["Falta documento","vermelho"],["Translado confirmado","verde"]);
-  const q3={id:id(),nome:"Preparação de embarques",cor:"ciano",fav:false,membros:[EU,"bru","die"],etq:e3,listas:l3,regras:[],cards:[
-    C(l3[1].id,"Equipe A: troca de turma",{etq:[e3[0].id],mem:["bru",EU],fim:dia(5),chk:[K("Antes do embarque","*Conferir cursos","Conferir ASO","Reservar hotel","Confirmar translado")]}),
-    C(l3[0].id,"Equipe B: próxima escala",{mem:["die"],fim:dia(20)})]};
-  return{pessoas,quadros:[q1,q2,q3]};
+  const l=L("Comece aqui","Dentro do cartão","Ver e organizar","Concluído");
+  const[urg,ex,dica]=E(["Urgente","vermelho"],["Exemplo","azul"],["Dica","verde"]);
+  const q={id:id(),nome:"Como usar",cor:"azul",fav:true,dono:EU,vis:"todos",sets:["adm"],membros:pessoas.map(p=>p.id),etq:[urg,ex,dica],listas:l,
+    regras:[{id:id(),g:"lista",gv:l[3].id,a:"ok",av:""},{id:id(),g:"chk",gv:"",a:"mover",av:l[3].id}],cards:[
+    C(l[0].id,"Boas-vindas: abra este cartão",{etq:[dica.id],mem:[EU],capa:"azul",
+      d:"A Gestão de Tarefas organiza o trabalho da equipe em quadros.\n\n• Quadro: um setor, uma equipe ou um projeto. Este aqui é só um guia.\n• Listas: as etapas do trabalho, lado a lado (A fazer, Em andamento, Concluído…).\n• Cartões: cada tarefa. Clique num cartão para ver e editar os detalhes.\n\nFaça o checklist abaixo para conhecer o básico. Quando marcar o último item, uma automação leva este cartão para Concluído.",
+      chk:[K("Primeiros passos","*Abrir este cartão","Criar um cartão em qualquer lista","Arrastar um cartão para outra lista","Colocar prazo e responsável em um cartão","Criar o quadro da sua equipe")]}),
+    C(l[0].id,"Crie um cartão",{etq:[dica.id],
+      d:"No fim de cada lista, clique em \"Adicionar cartão\", escreva o título e aperte Enter.\nAtalho: tecla N, com um quadro aberto.\n\nPara criar uma lista nova, use o + depois da última lista."}),
+    C(l[0].id,"Arraste para mudar de etapa",{etq:[dica.id],
+      d:"Arraste um cartão de uma lista para outra conforme o trabalho anda. Tudo fica registrado no histórico do cartão.\n\nArraste o título de uma lista para mudar a ordem das listas.\nNo celular, segure o cartão um instante antes de arrastar."}),
+    C(l[0].id,"Crie o quadro da sua equipe",{etq:[dica.id],mem:[EU],
+      d:"Volte ao início (seta no topo) e clique em \"Criar quadro\". Escolha:\n• um modelo pronto (Básico, Admissão de colaborador, Preparação de embarque, Planejamento da semana);\n• a cor;\n• quem pode ver: toda a empresa, só setores escolhidos ou só você (quadro pessoal).\n\nSó quem criou o quadro pode mudar quem tem acesso a ele."}),
+    C(l[1].id,"Prazo, responsáveis e etiquetas",{etq:[ex.id],mem:[EU,"ana"],fim:dia(2),
+      d:"No lado direito do cartão aberto:\n• Entrega: o prazo aparece no cartão em amarelo (hoje ou amanhã), vermelho (atrasado) ou verde (concluído).\n• Responsáveis: quem cuida da tarefa. Os cartões com você aparecem em \"Meus cartões\", na tela inicial.\n• Etiquetas: categorias coloridas. Crie e edite as etiquetas no menu do quadro (⋯).\n• Capa: uma cor no topo do cartão, para destacar."}),
+    C(l[1].id,"Checklist, comentários e anexos",{etq:[ex.id],
+      d:"• Checklist: divida a tarefa em itens e acompanhe pela barra de progresso.\n• Comentários: converse sobre a tarefa sem sair do cartão.\n• Anexos: cole o link de um arquivo do SharePoint ou do OneDrive.\n• Histórico: tudo o que mudou no cartão, e quem mudou.",
+      chk:[K("Exemplo de checklist","*Item concluído","Item a fazer","Outro item")],
+      com:[{id:id(),p:"ana",t:"Os comentários ficam aqui, com nome e horário. Use para combinar o que falta.",q:Date.now()-36e5}],
+      anx:[{n:"Site do SharePoint da TOVERI (exemplo)",u:"https://toveri77.sharepoint.com"}]}),
+    C(l[1].id,"Coluna Urgentes",{etq:[urg.id],mem:[EU],
+      d:"Cartões com a etiqueta Urgente, e os atrasados, aparecem também na coluna Urgentes, à esquerda, sem sair da própria lista.\n\nPara dar prioridade, arraste um cartão para Urgentes. Para tirar, arraste de volta para uma lista.\nDá para ocultar a coluna no menu do quadro (⋯) > Ajustes."}),
+    C(l[2].id,"Calendário e tabela",{etq:[dica.id],
+      d:"No topo do quadro, troque entre Quadro, Calendário (os cartões pelo dia da entrega) e Tabela (todos os cartões em linhas)."}),
+    C(l[2].id,"Busca e filtros",{etq:[dica.id],
+      d:"A busca (tecla F) procura no título, na descrição, nos checklists e nos comentários.\n\nO botão de filtro mostra só os cartões de uma etiqueta, de uma pessoa ou de um prazo (atrasados, próximos 7 dias, sem prazo)."}),
+    C(l[2].id,"Automações",{etq:[dica.id],
+      d:"No menu do quadro (⋯) > Automação, crie regras do tipo \"quando… então…\". Por exemplo:\n• quando o cartão entrar em Concluído, marcar como concluído;\n• quando os checklists forem concluídos, mover para Concluído.\n\nEste quadro já tem essas duas regras: teste com o checklist do cartão de boas-vindas."}),
+    C(l[2].id,"Desfazer, arquivar e atalhos",{etq:[dica.id],
+      d:"Errou? Ctrl+Z, ou o botão de seta no topo, desfaz a última mudança.\n\nO que não precisa mais pode ser arquivado (no cartão, na lista ou no quadro) e restaurado depois.\n\nAtalhos: N cria um cartão, F busca, Esc fecha."}),
+    C(l[3].id,"Cartão concluído",{ok:true,fim:dia(-1),
+      d:"Cartões concluídos ganham o sinal verde. Marque \"Concluído\" no cartão aberto, ou mova o cartão para esta lista, que a automação conclui sozinha."})]};
+  return{v:3,pessoas,quadros:[q]};
 }
 let S=banco.carregar();if(!S||!Array.isArray(S.quadros))S=exemplo();
 // Cada quadro tem uma etiqueta "Urgente" (q.urg). Os cartões abertos com ela, e os atrasados, aparecem na coluna Urgentes, sem sair da própria lista.
+// Completa campos que faltem em dados salvos (setor das pessoas; dono e acesso dos quadros).
 function setoriza(s){
-  if(s.v>=2)return;s.v=2;
-  const st={eu:"adm",ana:"amb",bru:"man",car:"hse",die:"qc"};
-  s.pessoas.forEach(p=>{if(p.id===DONO&&p.n==="Você")p.n="Gabriel";p.s??=st[p.id]||"adm"});
-  s.quadros.forEach(q=>{q.dono??=DONO;q.vis??="todos";q.sets??=[];
-    if(q.nome==="Demandas do administrativo"){q.nome="Administrativo";q.sets=["adm"]}
-    if(q.nome==="Admissões"){q.vis="setores";q.sets=["adm"];limpaM(s,q)}
-    if(q.nome==="Preparação de embarques"){q.vis="setores";q.sets=["adm","man","qc"];limpaM(s,q)}});
-  const novo=(nome,cor,dono,vis,sets,membros,cs)=>{
-    const l=MODELOS.basico.l.map(n=>({id:id(),nome:n}));
-    s.quadros.push({id:id(),nome,cor,fav:false,dono,vis,sets,membros,etq:[["Urgente","vermelho"],["Documentos","azul"]].map(([n,c])=>({id:id(),nome:n,cor:c})),listas:l,regras:[],cards:cs.map(([i,t,m,f])=>({id:id(),l:l[i].id,t,d:"",etq:[],mem:m,ini:"",fim:f==null?"":dia(f),ok:i===2,chk:[],com:[],anx:[],capa:"",hist:[{p:dono,t:"criou o cartão",q:Date.now()-1728e5}]}))});
-  };
-  const todos=s.pessoas.map(p=>p.id),tem=n=>s.quadros.some(q=>q.nome===n);
-  tem("Ambiental")||novo("Ambiental","verde","ana","todos",["amb"],todos,[[0,"Revisar relatório de campo",["ana"],6],[1,"Separar equipamentos da próxima campanha",["ana"],3],[2,"Enviar planilha de coletas",["ana"],-2]]);
-  tem("HSE")||novo("HSE","laranja","car","todos",["hse"],todos,[[0,"Preparar o DDS da semana",["car"],2],[0,"Conferir validade dos extintores",["car"],12],[1,"Atualizar matriz de treinamentos",["car",DONO],7]]);
-  tem("QC")||novo("QC","roxo","die","todos",["qc"],todos,[[0,"Revisar procedimento de inspeção",["die"],10],[1,"Conferir certificados de calibração",["die"],4]]);
-  tem("Manutenção")||novo("Manutenção","ciano","bru","todos",["man"],todos,[[0,"Programar revisão do guincho",["bru"],8],[1,"Levantar peças em falta",["bru"],1]]);
-  s.quadros.some(q=>q.vis==="eu")||novo("Meu quadro pessoal","cinza",DONO,"eu",[],[DONO],[[0,"Ideias para o portal",[DONO]],[1,"Preparar apresentação do projeto",[DONO],5]]);
-  const nm=Object.values(SETORES).map(x=>x.n),o=q=>nm.indexOf(q.nome)+1||99;
-  s.quadros.sort((a,b)=>o(a)-o(b));
+  s.pessoas.forEach(p=>{p.s??="adm"});
+  s.quadros.forEach(q=>{q.dono??=DONO;q.vis??="todos";q.sets??=[];q.regras??=[]});
 }
 // Tira do quadro (e dos cartoes) quem deixou de ter acesso. Devolve quantas pessoas sairam.
 function limpaM(s,q){
@@ -461,7 +462,7 @@ function desenha(){
 const busca=t=>`<div class="busca">${ic("lupa")}<input id="busca" type="search" placeholder="${t}" aria-label="${t}" value="${esc(ui.b)}"></div>`;
 const corl=(ls,i)=>i===ls.length-1&&i?"#5fe0a0":["#9aa8e8","#4fc1c6","#f2c94c","#e58ab8","#b79af0"][i%5];
 function inicio(v){
-  $("top").innerHTML=burg+`<h1 class="tit">Quadros</h1>${busca("Buscar cartões")}${comum()}<button class="b p" data-a="novoq">${ic("mais")}Criar quadro</button>`;
+  $("top").innerHTML=burg+`<h1 class="tit">Gestão de Tarefas</h1>${busca("Buscar cartões")}${comum()}<button class="b p" data-a="novoq">${ic("mais")}Criar quadro</button>`;
   const at=S.quadros.filter(q=>!q.arq&&pode(q)).sort((a,b)=>!!b.fav-!!a.fav),aq=S.quadros.filter(q=>q.arq&&q.dono===EU);
   const todos=at.flatMap(q=>q.cards.filter(c=>!c.arq&&!lst(q,c.l)?.arq).map(c=>({q,c})));
   const b=norm(ui.b);
