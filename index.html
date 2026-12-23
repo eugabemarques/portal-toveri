@@ -413,7 +413,7 @@ form.addf.open{display:flex}
 // Sistemas do menu lateral: quando um link ficar pronto, preencha "url" e mude status para "on".
 const SISTEMAS=[
   {id:"pessoas",nome:"Gestão de Pessoas",url:"https://toveri-gestao-pessoas.azurewebsites.net/",status:"on",icone:"pessoas"},
-  {id:"almox",nome:"Almoxarifado",url:"",status:"dev",icone:"quadro"},
+  {id:"almox",nome:"Almoxarifado",url:"",status:"dev",icone:"caixa"},
   {id:"propostas",nome:"Comercial",url:"",status:"dev",icone:"doc"}
 ];
 // Atalhos fixos da empresa (aparecem para todos). "i" é o arquivo do logo; sem ele, usa o ícone do próprio site.
@@ -438,6 +438,7 @@ const SHAREPOINT={
 const ICONES={
   pessoas:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.7.2 4.5 1.9 5 4.8"/>',
   quadro:'<rect x="3" y="3" width="18" height="18" rx="3"/><rect x="7" y="7" width="3.5" height="9" rx="1"/><rect x="13.5" y="7" width="3.5" height="5" rx="1"/>',
+  caixa:'<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9M7.5 5.25l9 4.5"/>',
   doc:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>'
 };
 const ROT={on:"No ar",dev:"Em desenvolvimento"};
