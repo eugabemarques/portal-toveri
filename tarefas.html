@@ -2,7 +2,15 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="icones/simbolo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="TOVERI Tarefas">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1433">
 <title>TOVERI Gestão de Tarefas</title>
 <meta name="claude:search" content="Gestão de Tarefas da TOVERI: quadros de tarefas da equipe no estilo kanban, parecido com o Trello. Listas e cartões que se arrastam, com prazos, responsáveis, etiquetas, checklists, comentários, anexos, automações, calendário e tabela. Visual de vidro translúcido, com temas claro e escuro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -705,5 +713,30 @@ $("scrim").addEventListener("click",()=>menu(false));$("fecha").addEventListener
 desenha();
 }
 </script>
+<style>
+/* Celular, acabamento de app (mesmo padrão do portal): botões redondos, título grande, setores numa linha
+   que desliza, quadros em cartões baixos para caber vários na tela, e respeito ao entalhe e à barra do iPhone. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(max-width:760px){
+  body{-webkit-tap-highlight-color:transparent}
+  .main{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  .top{padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+  .vista{padding:2px max(16px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+  .top .tit{font-size:34px;letter-spacing:-.02em;line-height:1.1}
+  .top .b.p[data-a=novoq]{width:40px;min-height:40px;height:40px;padding:0;border-radius:50%;justify-content:center;font-size:0;gap:0}
+  .top .b.p[data-a=novoq] svg{width:20px;height:20px}
+  .fs{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -16px 14px;padding:2px 16px;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 24px),transparent)}
+  .fs::-webkit-scrollbar{display:none}
+  .fs .b{flex:none;scroll-snap-align:start;min-height:34px;padding:0 14px}
+  .qs{gap:12px}
+  .qd{padding:8px;border-radius:22px}.qd:hover{transform:none}.qd:active{transform:scale(.985)}
+  .mapa{height:72px;padding:10px 48px 0 10px;gap:5px;border-radius:14px}
+  .mapa u{height:9px;border-radius:3px}
+  .qi{padding:10px 6px 4px}
+  .painel{border-radius:22px}
+}
+@media(hover:none){.fs .b:focus-visible,.top .b:focus-visible{outline:none}}
+</style>
 </body>
 </html>

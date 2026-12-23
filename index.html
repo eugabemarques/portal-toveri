@@ -2,8 +2,16 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Portal TOVERI</title>
+<link rel="icon" type="image/svg+xml" href="icones/simbolo.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Portal TOVERI">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1433">
 <meta name="claude:search" content="Portal inicial da empresa que reúne os sistemas internos num só lugar. Um menu lateral expansível abre cada sistema, e o painel mostra saudação, avisos, tarefas do To Do, e-mails não lidos, reuniões do dia e atalhos com favoritos pessoais. Temas claro e escuro com vidro translúcido, no estilo do Mac. Também chamado de intranet, hub de sistemas ou página inicial corporativa.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
@@ -165,6 +173,15 @@ body.edit .card.over{outline:3px solid var(--acc)}
 .ch h2{font-size:19px;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ch a{font-size:13px;color:var(--mute);text-decoration:none;padding:6px 10px;border-radius:8px;white-space:nowrap}.ch a:hover{background:var(--item2);color:var(--ink)}
 .body{flex:1;overflow:hidden auto;margin:0 -6px;padding:0 6px;scrollbar-width:thin}
+/* barras de rolagem de vidro: trilho invisível, polegar fino e translúcido que acompanha o tema */
+:root{--rolo:rgba(255,255,255,.22);--rolo-hover:rgba(255,255,255,.4)}
+:root[data-tema=claro]{--rolo:rgba(11,20,51,.2);--rolo-hover:rgba(11,20,51,.35)}
+*{scrollbar-width:thin;scrollbar-color:var(--rolo) transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--rolo);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:var(--rolo-hover);background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
 ul{list-style:none;margin:0;padding:0}
 .vazio{color:var(--mute);font-size:15px;padding:6px 0}
 .badge{font:600 11px "Red Hat Text";padding:2px 7px;border-radius:6px;background:var(--accfundo);color:var(--acctxt);flex:none;font-style:normal;white-space:nowrap}
@@ -405,6 +422,54 @@ form.addf.open{display:flex}
   <p class="small" id="dcAutor"></p>
   <div class="eb"><button id="dcDepois">Ler depois</button><button class="ok" id="dcOk">Li e estou ciente</button></div>
 </dialog>
+<style>
+/* Celular, acabamento de app: botões de cima redondos, título grande, blocos com cantos de app,
+   filtros numa linha que desliza, avisos como folha que sobe de baixo, menu com fundo desfocado
+   e respeito ao entalhe e à barra de gestos do iPhone. Nada disso muda o computador. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media(max-width:760px){
+  body{-webkit-tap-highlight-color:transparent}
+  .main{padding:0 max(16px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:12px}
+  .top{padding:calc(10px + env(safe-area-inset-top)) 0 0;gap:8px;min-height:0}
+  .burger,.pers{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--glass)}
+  .burger svg{width:20px;height:20px}
+  .pers svg{width:18px;height:18px}
+  .me{height:40px;padding:0 4px;border-color:var(--line)}
+  .me a{padding:6px 12px;font-weight:600;font-size:14px;color:var(--ink)}
+  .greet{font-size:34px;letter-spacing:-.02em;padding:10px 0 0;line-height:1.1}
+  .grid{gap:12px;margin-top:4px}
+  .card{border-radius:24px;padding:16px 16px 16px 18px}
+  .card:active .ch{opacity:.8}
+  .ch i{width:36px;height:36px;border-radius:10px}
+  .ch h2{font-size:18px;letter-spacing:-.01em}
+  /* filtros dos avisos: uma linha só, desliza para o lado, sem barra */
+  .chips{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -18px 10px;padding:2px 18px;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent 100%)}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;scroll-snap-align:start;min-height:34px;padding:5px 14px}
+  /* janelas (aviso novo, publicar aviso): folha que sobe de baixo, com alça */
+  .dlg{margin:auto 0 0;width:100vw;max-width:100vw;max-height:calc(100dvh - 40px - env(safe-area-inset-top));border-radius:28px 28px 0 0;border-width:1px 0 0;
+    padding:26px 20px calc(18px + env(safe-area-inset-bottom));overflow:auto;box-shadow:0 -12px 40px rgba(0,0,0,.35)}
+  .dlg::before{content:"";position:absolute;top:8px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:99px;background:var(--vago)}
+  .dlg[open]{animation:sobe .32s cubic-bezier(.2,.9,.25,1)}
+  .dlg::backdrop{background:rgba(5,10,30,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .dlg h3{font-size:24px;letter-spacing:-.01em}
+  .dlg .eb{flex-direction:column-reverse;gap:10px;margin-top:16px}
+  .dlg .eb button{width:100%;min-height:50px;border-radius:14px;font-size:16px}
+  .dlg .eb button:not(.ok){background:transparent;color:var(--ink);border:1px solid var(--line)}
+  /* menu lateral: cartão de vidro com canto arredondado e fundo desfocado */
+  .side{width:min(84vw,320px);padding:calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));border-radius:0 28px 28px 0;
+    box-shadow:20px 0 60px rgba(0,0,0,.35);transition:transform .32s cubic-bezier(.2,.9,.25,1)}
+  .fecha{top:calc(26px + env(safe-area-inset-top));border-radius:50%}
+  .nav{min-height:58px;border-radius:16px}
+  .scrim{background:rgba(5,10,30,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .toast{bottom:calc(20px + env(safe-area-inset-bottom));border-radius:16px}
+  #dsrc{text-align:center;font-size:12px;opacity:.75;padding:4px 12px 0}
+}
+/* toque não deixa anel de foco nos botões (o anel continua para quem usa teclado) */
+@media(hover:none){.dlg :focus-visible,.chip:focus-visible,.pers:focus-visible,.burger:focus-visible{outline:none}}
+@keyframes sobe{from{transform:translateY(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.dlg[open]{animation:none}}
+</style>
 <div class="pop" id="pop" role="dialog" aria-label="Tamanho do bloco"><h4 id="popt">Tamanho do bloco</h4><div class="ops" id="ops"></div></div>
 
 <script>
