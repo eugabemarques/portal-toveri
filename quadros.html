@@ -647,7 +647,7 @@ document.addEventListener("submit",e=>{
   if(f.f==="etq"){const t=pega("ne");if(t)mut(()=>q.etq.push({id:id(),nome:t,cor:Object.keys(CORES)[q.etq.length%9]}))}
   if(f.f==="pes"){const t=pega("np");if(t)mut(()=>{const p={id:id(),n:t,s:$("nps").value,c:CQ[S.pessoas.length%CQ.length]};S.pessoas.push(p);q.membros.push(p.id)})}
   if(f.f==="regra"){const r={id:id(),g:$("rg").value,gv:$("rg").value==="lista"?$("rgv").value:"",a:$("ra").value,av:$("rav").value||""};mut(()=>q.regras.push(r),"Regra criada")}
-  if(f.f==="quadro"){const n=pega("qn");if(!n)return;const m=MODELOS[$("qm").value],k=document.querySelector("#qcs [aria-pressed=true]").dataset.v,x={id:id(),nome:n,cor:k,fav:false,dono:EU,vis:document.querySelector("[name=nvis]:checked").value,sets:[],membros:[EU],etq:[["Urgente","vermelho"],["Importante","laranja"],["Pode esperar","cinza"]].map(([nome,cor])=>({id:id(),nome,cor})),listas:m.l.map(nome=>({id:id(),nome})),cards:[],regras:[]};const st=[...document.querySelectorAll("#nsets [aria-pressed=true]")].map(e=>e.dataset.v);if(x.vis==="setores"){if(!st.length)return toast("Escolha pelo menos um setor");x.sets=st}else if(x.vis==="todos")x.sets=[S.pessoas.find(p=>p.id===EU).s];if(x.vis!=="eu")x.membros=[...new Set([EU,...S.pessoas.filter(p=>x.sets.includes(p.s)).map(p=>p.id)])];$("dmen").close();mut(()=>{S.quadros.push(x);prep(S)},"",true);ui.v="quadro";location.hash="q-"+x.id}
+  if(f.f==="quadro"){const n=pega("qn");if(!n)return;const m=MODELOS[$("qm").value],k=document.querySelector("#qcs [aria-pressed=true]").dataset.v,x={id:id(),nome:n,cor:k,fav:false,dono:EU,vis:document.querySelector("[name=nvis]:checked").value,sets:[],membros:[EU],etq:[["Urgente","vermelho"],["Importante","laranja"],["Pode esperar","cinza"]].map(([nome,cor])=>({id:id(),nome,cor})),listas:m.l.map(nome=>({id:id(),nome})),cards:[],regras:[]};const st=[...document.querySelectorAll("#nsets [aria-pressed=true]")].map(e=>e.dataset.v);if(x.vis==="setores"){if(!st.length)return toast("Escolha pelo menos um setor");x.sets=st}else if(x.vis==="todos")x.sets=[S.pessoas.find(p=>p.id===EU).s];if(x.vis!=="eu")x.membros=[...new Set([EU,...S.pessoas.filter(p=>x.vis==="todos"||x.sets.includes(p.s)).map(p=>p.id)])];$("dmen").close();mut(()=>{S.quadros.push(x);prep(S)},"",true);ui.v="quadro";location.hash="q-"+x.id}
 });
 // Textos salvam sem redesenhar o que está aberto, para não perder o clique seguinte.
 document.addEventListener("change",e=>{
@@ -664,7 +664,7 @@ document.addEventListener("change",e=>{
   else if(t.dataset.ec)mut(()=>q.etq.find(x=>x.id===t.dataset.ec).cor=v);
   else if(t.id==="como"){EU=v;hist=[];ui.sf="";desenha();toast(EU===DONO?"De volta ao seu acesso":"Vendo como "+S.pessoas.find(p=>p.id===v).n)}
   else if(t.name==="nvis"){$("nsets").hidden=v!=="setores"}
-  else if(t.name==="vis"){let n=0;mut(()=>{q.vis=v;if(v==="setores"&&!q.sets.length)q.sets=[S.pessoas.find(p=>p.id===EU).s];n=limpaM(S,q)});toast(n?`Acesso alterado. ${n} ${n===1?"pessoa saiu":"pessoas saíram"} do quadro`:"Acesso alterado",true)}
+  else if(t.name==="vis"){let n=0;mut(()=>{q.vis=v;if(v==="setores"&&!q.sets.length)q.sets=[S.pessoas.find(p=>p.id===EU).s];n=limpaM(S,q);if(v==="todos")q.membros=[...new Set([...q.membros,...S.pessoas.map(p=>p.id)])]});toast(n?`Acesso alterado. ${n} ${n===1?"pessoa saiu":"pessoas saíram"} do quadro`:"Acesso alterado",true)}
   else if(["fe","fm","fp"].includes(t.id)){ui[t.id]=v;desenha()}
   else if(t.id==="rg"||t.id==="ra"){const g=$("rgv").value;alvos();if(g)$("rgv").value=g}
 });
