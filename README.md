@@ -4,10 +4,8 @@ Página inicial que reúne os sistemas internos da TOVERI (Gestão de Pessoas, G
 
 ## Arquivos
 - `index.html`: o portal completo (menu lateral, painel inicial e toda a lógica)
-- `avisos.json`: avisos usados enquanto o SharePoint não estiver configurado (e como exemplo fora do Azure)
+- `avisos.json`: avisos de exemplo, usados fora do Azure (e no Azure se a constante `GESTAO` ficar vazia)
 - `tarefas.html`: Gestão de Tarefas, os quadros de tarefas das equipes (protótipo)
-- `AVISOS-SHAREPOINT.md`: passo a passo para configurar os avisos no SharePoint e as notificações no Power Automate
-- `infra/configurar-avisos.ps1`: script que faz a configuração dos avisos no SharePoint (grupo, site, listas e permissões)
 - `icones/`: logo da TOVERI (`toveri.svg`) e logos oficiais do Microsoft 365 usados nos atalhos
 - `imagens/`: fundo do tema claro
 
@@ -18,9 +16,9 @@ Todos esses arquivos e as pastas `icones` e `imagens` precisam ficar juntos na m
 - **Temas claro e escuro**: segue o tema do computador até a pessoa escolher pelo botão no topo (a escolha fica salva no navegador)
 - **Saudação** com o primeiro nome de quem fez login
 - **Avisos** com filtro por categoria, aviso fixado e etiqueta "Novo"
-  - botão **+ Novo aviso** para quem está no grupo de publicadores: publicar na hora, agendar, definir quando sai do ar, cadastrar aniversários (com opção de repetir todo ano) e excluir
-  - **pop-up** com cada aviso novo e botão **Li e estou ciente**; cada ciência fica registrada no SharePoint
-  - notificação pelo Teams e por e-mail e relatório semanal de ciência em PDF para o RH, pelo Power Automate
+  - os avisos e aniversários são cadastrados no **Gestão de Pessoas**, no menu **Comunicados** (só Acesso total): publicar na hora ou agendar, definir quando sai do ar, fixar no topo, aniversários com opção de repetir todo ano
+  - **pop-up** com cada aviso novo e botão **Li e estou ciente**; cada ciência fica registrada no Gestão de Pessoas, que mostra quem já confirmou (com impressão/PDF)
+  - botão **Gerenciar** no bloco de Avisos, só para quem tem Acesso total no Gestão de Pessoas
 - **Tarefas** do Microsoft To Do: ver, concluir e adicionar tarefas
 - **E-mail**: quantidade de não lidos e os últimos e-mails
 - **Agenda de hoje**: reuniões do Outlook, com botão para entrar no Teams
@@ -42,7 +40,7 @@ Página `tarefas.html`, no mesmo visual do portal, onde as equipes organizam as 
 - **Sistemas:** no `index.html`, na lista `SISTEMAS`, preencha o `url` e mude o `status` para `"on"` quando o sistema for publicado. Endereços `https://…` abrem em outra aba; páginas do próprio portal, como `tarefas.html`, na mesma aba. A lista `SISTEMAS` do `tarefas.html` repete a do `index.html`: altere as duas.
 - **Atalhos padrão da empresa:** lista `ATALHOS` no `index.html`. O campo `i` é o arquivo do logo, na pasta `icones`.
 - **Layout padrão do painel:** constante `PADRAO` no `index.html`.
-- **Avisos:** depois de configurar o SharePoint ([AVISOS-SHAREPOINT.md](AVISOS-SHAREPOINT.md)), pelo botão **+ Novo aviso** no próprio portal. Antes disso, pelo arquivo `avisos.json` (campos `data`, `categoria`, `titulo`, `texto` e, opcional, `fixado`).
+- **Avisos:** no Gestão de Pessoas, menu **Comunicados**. O endereço do Gestão de Pessoas fica na constante `GESTAO` do `index.html`; lá, a App Setting `Toveri__PortalOrigens` precisa ter o endereço do portal, senão o navegador bloqueia a leitura. O portal manda o token Microsoft de quem está logado, e o Gestão de Pessoas confere a conta no Microsoft Graph (só contas da TOVERI). O `avisos.json` (campos `data`, `categoria`, `titulo`, `texto` e, opcional, `fixado`) fica só como exemplo fora do Azure.
 
 ## Hospedagem (Azure App Service)
 1. Publicar `index.html`, `tarefas.html`, `avisos.json` e as pastas `icones` e `imagens` no App Service.
@@ -53,7 +51,7 @@ Página `tarefas.html`, no mesmo visual do portal, onde as equipes organizam as 
    - `Mail.ReadBasic`: e-mails não lidos (só assunto e remetente)
    - `Tasks.ReadWrite`: tarefas do To Do
    - `Files.ReadWrite.AppFolder`: salvar o painel personalizado e os atalhos de cada pessoa no OneDrive dela
-   - `Sites.ReadWrite.All`: avisos e ciências nas listas do SharePoint (veja [AVISOS-SHAREPOINT.md](AVISOS-SHAREPOINT.md))
+   - `User.Read`: nome e e-mail de quem está logado (também usado pelo Gestão de Pessoas para conferir quem deu ciência nos avisos)
    - `offline_access`: renovar o acesso sem pedir login de novo (incluir também nos parâmetros de login)
 5. Pedir ao administrador de TI que aprove essas permissões para a empresa, se necessário.
 
