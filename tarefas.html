@@ -279,10 +279,14 @@ const CHAVE="toveri-tarefas-prototipo-2"; // chave nova: quem tinha os quadros d
 // ÚNICO ponto que lê e grava dados. Na versão final, trocar por listas do SharePoint (Microsoft Graph), como nos avisos.
 const banco={
   carregar(){try{return JSON.parse(localStorage.getItem(CHAVE))}catch(e){return null}},
-  salvar(s){try{localStorage.setItem(CHAVE,JSON.stringify(s))}catch(e){}}
+  salvar(s){if(ONLINE)return sincroniza();try{localStorage.setItem(CHAVE,JSON.stringify(s))}catch(e){}}
 };
+// No portal (Azure), os quadros ficam no servidor da TOVERI e a pessoa vem do login Microsoft (ver server.js).
+// Aberto direto do computador, sem servidor, continua o protótipo salvo só no navegador.
+let ONLINE=false;
 const DONO="eu";
-let EU=DONO; // quem esta usando; na versao final vem do login Microsoft
+let EU=DONO; // quem está usando; no portal vem do login Microsoft
+const setorN=k=>(SETORES[k]||{n:"Sem setor"}).n;
 const SETORES={adm:{n:"Administrativo",c:"azul"},amb:{n:"Ambiental",c:"verde"},hse:{n:"HSE",c:"laranja"},qc:{n:"QC",c:"roxo"},man:{n:"Manutenção",c:"ciano"}};
 const VIS={todos:["globo","Toda a empresa","Qualquer pessoa com acesso ao portal."],setores:["pessoas","Só setores escolhidos","Um setor, ou mais de um para demandas entre equipes."],eu:["cad","Só eu","Quadro pessoal. Não aparece para mais ninguém."]};
 const CORES={azul:"#2f56c9",ciano:"#147a80",rosa:"#b0367a",roxo:"#6b4fc9",verde:"#1e7f4f",vermelho:"#b3323a",laranja:"#b4530d",cinza:"#56608a",amarelo:"#f7e463"};
@@ -482,7 +486,7 @@ function inicio(v){
     const cs=q.cards.filter(c=>!c.arq&&!lst(q,c.l)?.arq),n=cs.filter(c=>!c.ok).length;
     return`<div class="qd glass" style="--qc:${cor(q.cor)}"><button class="abre" data-a="abrq" data-q="${q.id}"><span class="mapa" aria-hidden="true">${q.listas.filter(l=>!l.arq).slice(0,5).map(l=>`<i>${cs.filter(c=>c.l===l.id).slice(0,5).map(c=>`<u class="${c.ok?"k":""}"></u>`).join("")}</i>`).join("")}</span><span class="qi"><span><b>${esc(q.nome)}</b><small class="ac">${ic(acesso(q)[0])}${esc(acesso(q)[1])}</small><small>${n} ${n===1?"cartão em aberto":"cartões em aberto"}</small></span><span class="avs">${q.membros.slice(0,3).map(av).join("")}</span></span></button><button class="est" data-a="fav" data-q="${q.id}" aria-label="Favoritar" aria-pressed="${!!q.fav}">${ic("est")}</button></div>`}).join("");
   const arqs=aq.length&&!b?`<section class="painel glass largo"><h2>Quadros arquivados</h2>${aq.map(q=>`<div class="lr"><span>${esc(q.nome)}</span><button class="b" data-a="resq" data-q="${q.id}">Restaurar</button><button class="b" data-a="delq" data-q="${q.id}">Excluir</button></div>`).join("")}</section>`:"";
-  v.innerHTML=`<div class="home">${b?`<section class="painel glass largo"><h2>Resultados <span class="cnt">${meus.length}</span></h2>${linhas}</section>`:`<div>${chips}<div class="qs">${grade}<button class="novo" data-a="novoq"><i>${ic("mais")}</i>Criar quadro</button></div></div><section class="painel glass"><h2><i>${ic("chk")}</i>Meus cartões <span class="cnt">${meus.length}</span></h2>${linhas}<label class="como">Testar o acesso como<select class="f" id="como">${opt(S.pessoas.map(p=>[p.id,`${p.n}, ${SETORES[p.s].n}`]),EU)}</select></label><p class="nota">Pessoas e tarefas de exemplo. O que você mudar fica salvo só neste navegador. <button class="lk2" style="min-height:0;padding:0;font-weight:500;text-decoration:underline" data-a="zera">Voltar ao exemplo</button></p></section>`}${arqs}</div>`;
+  v.innerHTML=`<div class="home">${b?`<section class="painel glass largo"><h2>Resultados <span class="cnt">${meus.length}</span></h2>${linhas}</section>`:`<div>${chips}<div class="qs">${grade}<button class="novo" data-a="novoq"><i>${ic("mais")}</i>Criar quadro</button></div></div><section class="painel glass"><h2><i>${ic("chk")}</i>Meus cartões <span class="cnt">${meus.length}</span></h2>${linhas}${ONLINE?`<p class="nota">Salvo no servidor da TOVERI com o seu login Microsoft. Quadros "Só eu" só você vê; quadros de setor, só quem é do setor.</p>`:`<label class="como">Testar o acesso como<select class="f" id="como">${opt(S.pessoas.map(p=>[p.id,`${p.n}, ${setorN(p.s)}`]),EU)}</select></label><p class="nota">Pessoas e tarefas de exemplo. O que você mudar fica salvo só neste navegador. <button class="lk2" style="min-height:0;padding:0;font-weight:500;text-decoration:underline" data-a="zera">Voltar ao exemplo</button></p>`}</section>`}${arqs}</div>`;
 }
 function filtros(){
   const q=Q();
@@ -582,7 +586,7 @@ function menuQ(){
     h=visH("vis",q.vis,t)+(q.vis==="setores"?setsH(q.sets,"set",t):q.vis==="todos"?setsH(q.sets,"set",t).replace("Setores com acesso","Setor do quadro"):"")+`<p class="nota">${t?`Só quem criou o quadro (${esc(pes(q.dono).n)}) pode mudar o acesso.`:"Só você, que criou o quadro, pode mudar o acesso. Quem perde o acesso sai também dos cartões."}</p>`;
   }
   if(ui.tab==="mem"&&q.vis==="eu")h="<p>Este quadro é pessoal, só você participa. Para incluir pessoas, mude quem pode ver na aba Acesso.</p>";
-  else if(ui.tab==="mem")h=S.pessoas.filter(p=>veQ(q,p)).map(p=>`<div class="lr">${av(p.id)}<span>${esc(pes(p.id).n)}<br><small style="color:var(--suave)">${SETORES[p.s].n}</small></span><button class="b" data-a="mq" data-m="${p.id}" aria-pressed="${q.membros.includes(p.id)}">${q.membros.includes(p.id)?"No quadro":"Adicionar"}</button></div>`).join("")+`<form class="lf" data-f="pes"><input class="f" id="np" placeholder="Nome da pessoa" aria-label="Nome da pessoa"><select class="f" id="nps" aria-label="Setor" style="width:auto">${opt(Object.entries(SETORES).filter(([k])=>q.vis==="todos"||q.sets.includes(k)).map(([k,x])=>[k,x.n]),"")}</select><button class="b p">Incluir</button></form><p class="nota">Na versão final, a lista vem das contas Microsoft da empresa.</p>`;
+  else if(ui.tab==="mem")h=S.pessoas.filter(p=>veQ(q,p)).map(p=>`<div class="lr">${av(p.id)}<span>${esc(pes(p.id).n)}<br><small style="color:var(--suave)">${setorN(p.s)}</small></span><button class="b" data-a="mq" data-m="${p.id}" aria-pressed="${q.membros.includes(p.id)}">${q.membros.includes(p.id)?"No quadro":"Adicionar"}</button></div>`).join("")+`${ONLINE?`<p class="nota">As pessoas aparecem aqui depois que entram na Gestão de Tarefas pela primeira vez, com a conta Microsoft.</p>`:`<form class="lf" data-f="pes"><input class="f" id="np" placeholder="Nome da pessoa" aria-label="Nome da pessoa"><select class="f" id="nps" aria-label="Setor" style="width:auto">${opt(Object.entries(SETORES).filter(([k])=>q.vis==="todos"||q.sets.includes(k)).map(([k,x])=>[k,x.n]),"")}</select><button class="b p">Incluir</button></form><p class="nota">Na versão final, a lista vem das contas Microsoft da empresa.</p>`}`;
   if(ui.tab==="aut"){
     const nv=(t,v)=>t==="lista"||t==="mover"?lst(q,v)?.nome:t==="etq"?q.etq.find(e=>e.id===v)?.nome:t==="mem"?pes(v).n:"";
     h=q.regras.map(r=>`<div class="lr"><span>Quando: <b>${GAT[r.g]} ${esc(nv(r.g,r.gv)||"")}</b><br>Então: <b>${ACO[r.a]} ${esc(nv(r.a,r.av)||"")}</b></span><button class="x" data-a="delr" data-r="${r.id}" aria-label="Excluir regra">${ic("x")}</button></div>`).join("")+`<h3>Nova regra</h3><form class="regra" data-f="regra"><select class="f" id="rg" aria-label="Quando">${opt(Object.entries(GAT),"lista")}</select><select class="f" id="rgv" aria-label="Lista do gatilho"></select><select class="f" id="ra" aria-label="Então">${opt(Object.entries(ACO),"ok")}</select><select class="f" id="rav" aria-label="Alvo da ação"></select><button class="b p">Criar regra</button></form>`;
@@ -617,6 +621,7 @@ document.addEventListener("click",e=>{
     home(){location.hash=""},abrq(){location.hash="q-"+d.q},
     ir(){ui.v="quadro";ui.b="";const go=()=>abre(d.c);if(location.hash==="#q-"+d.q)go();else{addEventListener("hashchange",()=>setTimeout(go),{once:true});location.hash="q-"+d.q}},
     fav(){mut(()=>qq.fav=!qq.fav)},resq(){mut(()=>qq.arq=false,"Quadro restaurado")},delq(){mut(()=>S.quadros=S.quadros.filter(x=>x!==qq),"Quadro excluído")},
+    meuset(){defSetor(d.v)},
     zera(){EU=DONO;mut(()=>S=prep(exemplo()),"Dados de exemplo restaurados")},
     novoq(){abreMen("novo");$("qn").focus()},qcor(){document.querySelectorAll("#qcs .co").forEach(x=>x.setAttribute("aria-pressed",x===b))},
     sf(){ui.sf=d.v;desenha()},nset(){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")},
@@ -692,7 +697,7 @@ document.addEventListener("keydown",e=>{
 $("dcard").addEventListener("close",()=>{ui.card="";$("cb").innerHTML="";document.body.append($("toast"))});
 $("dmen").addEventListener("close",()=>{ui.men="";$("mb").innerHTML="";document.body.append($("toast"))});
 addEventListener("hashchange",()=>{ui={...ui,b:"",fe:"",fm:"",fp:"",add:"",nl:false,mes:0};for(const d of ["dcard","dmen"])if($(d).open)$(d).close();desenha()});
-addEventListener("storage",e=>{if(e.key===CHAVE&&e.newValue){S=prep(JSON.parse(e.newValue));tudo()}});
+addEventListener("storage",e=>{if(!ONLINE&&e.key===CHAVE&&e.newValue){S=prep(JSON.parse(e.newValue));tudo()}});
 
 // Se a página ficar aberta de um dia para o outro, recalcula os atrasados ao voltar para ela.
 let hoje=dia(0);
@@ -710,7 +715,72 @@ $("nav").innerHTML=SISTEMAS.map(s=>{
 $("nav").addEventListener("click",e=>{const b=e.target.closest("[data-off]");if(b)toast(b.dataset.off+" ainda não foi publicado. Em breve!")});
 $("tog").addEventListener("click",()=>menu(!document.body.classList.contains("exp")));
 $("scrim").addEventListener("click",()=>menu(false));$("fecha").addEventListener("click",()=>menu(false));
-desenha();
+
+// ---------- Servidor da TOVERI ----------
+// Cada quadro tem uma versão no servidor (VERS). Ao salvar, só vai o que mudou; se outra pessoa salvou
+// o mesmo quadro antes, o servidor devolve a versão dele e a página troca pela mais nova.
+let VERS={},SYNC={},fila=Promise.resolve();
+const chama=(m,u,b)=>fetch(u,{method:m,cache:"no-store",headers:b?{"Content-Type":"application/json"}:{},body:b?JSON.stringify(b):undefined});
+const marca=q=>{q._v=VERS[q.id]||0;return JSON.stringify(q)};
+function guarda(q){VERS[q.id]=q._v||0;SYNC[q.id]=JSON.stringify(q)}
+function falhaSync(r){toast(r&&r.status===401?"Sua sessão expirou. Recarregue a página.":r&&r.status===403?"Você não tem permissão para essa mudança.":"Não consegui salvar. Confira a internet e tente de novo.")}
+function sincroniza(){
+  fila=fila.then(async()=>{
+    const vivos=new Set(S.quadros.map(q=>q.id));
+    for(const q of S.quadros){
+      if(SYNC[q.id]===marca(q))continue;
+      let r;try{r=await chama("PUT","/api/tarefas/quadros/"+q.id,q)}catch(e){falhaSync();continue}
+      if(r.ok){q._v=(await r.json())._v;guarda(q)}
+      else if(r.status===409){const j=await r.json();troca(prep({pessoas:S.pessoas,quadros:[j.quadro]}).quadros[0]);toast("Outra pessoa mudou este quadro agora. Carreguei a versão mais nova.")}
+      else{falhaSync(r);if(r.status===403)atualiza(true)}
+    }
+    for(const i of Object.keys(SYNC))if(!vivos.has(i)){
+      let r;try{r=await chama("DELETE","/api/tarefas/quadros/"+i)}catch(e){falhaSync();continue}
+      if(r.ok){delete SYNC[i];delete VERS[i]}else{falhaSync(r);atualiza(true)}
+    }
+  });
+  return fila;
+}
+function troca(q){const i=S.quadros.findIndex(x=>x.id===q.id);if(i<0)S.quadros.push(q);else S.quadros[i]=q;guarda(q);tudo()}
+// Busca o que os outros mudaram. Não mexe em quadro com mudança ainda não salva.
+async function atualiza(forca){
+  if(!forca&&(document.hidden||document.querySelector("dialog[open]")||document.activeElement?.matches("input,textarea,select")))return;
+  await fila;
+  let j;try{const r=await chama("GET","/api/tarefas");if(!r.ok)return;j=await r.json()}catch(e){return}
+  const srv=prep({pessoas:j.pessoas,quadros:j.quadros});S.pessoas=srv.pessoas;
+  const ids=new Set(srv.quadros.map(q=>q.id));let mudou=false;
+  for(const q of srv.quadros){const l=S.quadros.find(x=>x.id===q.id);if(!l||(VERS[q.id]!==q._v&&SYNC[q.id]===marca(l))){troca(q);mudou=true}}
+  S.quadros=S.quadros.filter(q=>{const fica=ids.has(q.id)||!(q.id in SYNC);if(!fica){delete SYNC[q.id];delete VERS[q.id];mudou=true}return fica});
+  if(mudou)tudo();
+}
+async function defSetor(k){
+  const r=await chama("PUT","/api/tarefas/eu",{s:k}).catch(()=>null);
+  if(!r||!r.ok)return falhaSync(r);
+  S.pessoas.find(p=>p.id===EU).s=k;$("dmen").close();desenha();toast("Setor salvo: "+SETORES[k].n);
+}
+function pedeSetor(){
+  $("mb").innerHTML=`<div class="dp"><div class="dc"><h2>Qual é o seu setor?</h2></div><p class="nota" style="margin:0 0 16px">Assim você vê os quadros da sua equipe. Dá para trocar depois pedindo a quem administra o portal.</p><div class="tgs">${Object.entries(SETORES).map(([k,x])=>`<button class="b" data-a="meuset" data-v="${k}">${esc(x.n)}</button>`).join("")}</div></div>`;
+  $("dmen").showModal();
+}
+// Quadro "Como usar" pessoal para quem entra pela primeira vez, sem as pessoas de exemplo.
+function guia(){
+  const g=exemplo().quadros[0];g.id=id();g.vis="eu";g.dono=EU;g.membros=[EU];
+  g.cards.forEach(c=>{c.mem=c.mem.filter(m=>m===EU);c.com.forEach(x=>x.p=EU);c.hist.forEach(h=>h.p=EU)});
+  return g;
+}
+(async()=>{
+  try{
+    const r=await fetch("/api/tarefas",{cache:"no-store"});
+    if(r.ok){
+      const j=await r.json();ONLINE=true;EU=j.eu;hist=[];
+      S=prep({v:3,pessoas:j.pessoas,quadros:j.quadros});S.quadros.forEach(guarda);
+      if(j.novo&&!S.quadros.some(q=>q.dono===EU)){S.quadros.push(prep({pessoas:S.pessoas,quadros:[guia()]}).quadros[0]);sincroniza()}
+      setInterval(atualiza,20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)atualiza()});
+    }else if(r.status===401){toast("Sua sessão expirou. Recarregue a página para entrar de novo.")}
+  }catch(e){}
+  desenha();
+  if(ONLINE&&!S.pessoas.find(p=>p.id===EU)?.s)pedeSetor();
+})();
 }
 </script>
 <style>
